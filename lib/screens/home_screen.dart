@@ -5,7 +5,6 @@ import '../l10n/app_localizations.dart';
 import '../providers/cart_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/how_it_works_step.dart';
-import '../widgets/service_card.dart';
 import 'select_items_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -73,46 +72,6 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 26),
-          Text(
-            l10n.homeOurServices,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 12),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.15,
-            children: [
-              ServiceCard(
-                icon: Icons.local_laundry_service,
-                title: l10n.serviceWashTitle,
-                description: l10n.serviceWashDesc,
-                color: AppTheme.primary,
-              ),
-              ServiceCard(
-                icon: Icons.iron,
-                title: l10n.serviceIronTitle,
-                description: l10n.serviceIronDesc,
-                color: AppTheme.accent,
-              ),
-              ServiceCard(
-                icon: Icons.dry_cleaning,
-                title: l10n.serviceWashIronTitle,
-                description: l10n.serviceWashIronDesc,
-                color: const Color(0xFF7C6BE0),
-              ),
-              ServiceCard(
-                icon: Icons.delivery_dining,
-                title: l10n.serviceDeliveryTitle,
-                description: l10n.serviceDeliveryDesc,
-                color: const Color(0xFFE0577C),
-              ),
-            ],
           ),
           const SizedBox(height: 26),
           Text(
