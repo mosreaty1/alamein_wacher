@@ -308,4 +308,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonClose => 'إغلاق';
+
+  @override
+  String get signInTitle => 'مرحبًا بك في مغسلة العلمين';
+
+  @override
+  String get signInSubtitle =>
+      'سجّل الدخول بحساب جوجل لحجز مواعيد الاستلام ومتابعة طلباتك.';
+
+  @override
+  String get signInWithGoogle => 'تسجيل الدخول بحساب جوجل';
+
+  @override
+  String get signInGenericError => 'فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get signInUnavailableError =>
+      'تعذّر الاتصال الآن. تحقق من اتصالك بالإنترنت وأعد فتح التطبيق.';
+
+  @override
+  String get completeProfileTitle => 'خطوة أخيرة';
+
+  @override
+  String get completeProfileSubtitle =>
+      'نحتاج بعض البيانات قبل أن تتمكن من إنشاء طلب.';
+
+  @override
+  String get saveAndContinue => 'حفظ ومتابعة';
+
+  @override
+  String get settingsAccount => 'الحساب';
+
+  @override
+  String get settingsSignOut => 'تسجيل الخروج';
 }

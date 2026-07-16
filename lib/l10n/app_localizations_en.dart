@@ -307,4 +307,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonClose => 'Close';
+
+  @override
+  String get signInTitle => 'Welcome to Alamein Laundry';
+
+  @override
+  String get signInSubtitle =>
+      'Sign in with Google to schedule pickups and track your orders.';
+
+  @override
+  String get signInWithGoogle => 'Sign in with Google';
+
+  @override
+  String get signInGenericError => 'Sign-in failed. Please try again.';
+
+  @override
+  String get signInUnavailableError =>
+      'Can\'t connect right now. Check your internet connection and restart the app.';
+
+  @override
+  String get completeProfileTitle => 'Almost There';
+
+  @override
+  String get completeProfileSubtitle =>
+      'We need a couple of details before you can place an order.';
+
+  @override
+  String get saveAndContinue => 'Save & Continue';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsSignOut => 'Sign out';
 }

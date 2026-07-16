@@ -49,6 +49,8 @@ class LaundryOrder {
   final double total;
   final DateTime createdAt;
   final OrderStatus status;
+  final String userId;
+  final String userEmail;
 
   const LaundryOrder({
     required this.id,
@@ -58,6 +60,8 @@ class LaundryOrder {
     required this.deliveryFee,
     required this.total,
     required this.createdAt,
+    required this.userId,
+    required this.userEmail,
     this.status = OrderStatus.pending,
   });
 
@@ -72,6 +76,8 @@ class LaundryOrder {
         'total': total,
         'createdAt': createdAt.toIso8601String(),
         'status': status.name,
+        'userId': userId,
+        'userEmail': userEmail,
       };
 
   factory LaundryOrder.fromJson(Map<String, dynamic> json) {
@@ -87,6 +93,8 @@ class LaundryOrder {
       total: (json['total'] as num).toDouble(),
       createdAt: DateTime.parse(json['createdAt'] as String),
       status: OrderStatus.values.byName(json['status'] as String),
+      userId: json['userId'] as String? ?? '',
+      userEmail: json['userEmail'] as String? ?? '',
     );
   }
 }

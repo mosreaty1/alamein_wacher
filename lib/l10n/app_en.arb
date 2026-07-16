@@ -117,5 +117,18 @@
   "commonSave": "Save",
   "commonBack": "Back",
   "commonDelete": "Delete",
-  "commonClose": "Close"
+  "commonClose": "Close",
+
+  "signInTitle": "Welcome to Alamein Laundry",
+  "signInSubtitle": "Sign in with Google to schedule pickups and track your orders.",
+  "signInWithGoogle": "Sign in with Google",
+  "signInGenericError": "Sign-in failed. Please try again.",
+  "signInUnavailableError": "Can't connect right now. Check your internet connection and restart the app.",
+
+  "completeProfileTitle": "Almost There",
+  "completeProfileSubtitle": "We need a couple of details before you can place an order.",
+  "saveAndContinue": "Save & Continue",
+
+  "settingsAccount": "Account",
+  "settingsSignOut": "Sign out"
 }

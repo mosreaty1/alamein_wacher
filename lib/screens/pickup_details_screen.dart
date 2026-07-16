@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/pickup_details.dart';
+import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
 import 'order_summary_screen.dart';
 
@@ -28,6 +30,16 @@ class _PickupDetailsScreenState extends State<PickupDetailsScreen> {
 
   DateTime? _selectedDate;
   String? _selectedSlot;
+
+  @override
+  void initState() {
+    super.initState();
+    final profile = context.read<AuthProvider>().profile;
+    if (profile != null) {
+      _nameController.text = profile.fullName;
+      _phoneController.text = profile.phone;
+    }
+  }
 
   @override
   void dispose() {

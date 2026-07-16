@@ -37,6 +37,8 @@ class OrdersProvider extends ChangeNotifier {
     required double subtotal,
     required double deliveryFee,
     required double total,
+    required String userId,
+    required String userEmail,
   }) async {
     final order = LaundryOrder(
       id: _uuid.v4().substring(0, 8).toUpperCase(),
@@ -54,6 +56,8 @@ class OrdersProvider extends ChangeNotifier {
       deliveryFee: deliveryFee,
       total: total,
       createdAt: DateTime.now(),
+      userId: userId,
+      userEmail: userEmail,
     );
     _orders.add(order);
     notifyListeners();

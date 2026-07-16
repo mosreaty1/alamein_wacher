@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
+import '../providers/auth_provider.dart';
 import '../providers/locale_provider.dart';
 import '../theme/app_theme.dart';
 
@@ -13,6 +14,8 @@ class SettingsScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final localeProvider = context.watch<LocaleProvider>();
     final isArabic = localeProvider.locale.languageCode == 'ar';
+    final authProvider = context.watch<AuthProvider>();
+    final profile = authProvider.profile;
 
     return SafeArea(
       child: ListView(
@@ -23,6 +26,42 @@ class SettingsScreen extends StatelessWidget {
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 20),
+          _SectionCard(
+            title: l10n.settingsAccount,
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 24,
+                  backgroundImage:
+                      profile?.photoUrl != null ? NetworkImage(profile!.photoUrl!) : null,
+                  child: profile?.photoUrl == null
+                      ? const Icon(Icons.person, size: 22)
+                      : null,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        profile?.fullName ?? '',
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+                      ),
+                      Text(
+                        profile?.email ?? '',
+                        style: TextStyle(color: Colors.grey.shade600, fontSize: 12.5),
+                      ),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => context.read<AuthProvider>().signOut(),
+                  child: Text(l10n.settingsSignOut),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
           _SectionCard(
             title: l10n.settingsLanguage,
             child: Row(

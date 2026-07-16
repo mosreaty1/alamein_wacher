@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/order.dart';
+import '../providers/auth_provider.dart';
 import '../providers/orders_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/order_status_chip.dart';
@@ -15,7 +16,12 @@ class OrdersHistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final orders = context.watch<OrdersProvider>().orders;
+    final currentUserId = context.watch<AuthProvider>().user?.uid;
+    final orders = context
+        .watch<OrdersProvider>()
+        .orders
+        .where((o) => o.userId == currentUserId)
+        .toList();
 
     return SafeArea(
       child: Column(

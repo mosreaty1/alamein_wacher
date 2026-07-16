@@ -5,10 +5,11 @@ import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
+import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/orders_provider.dart';
-import 'screens/root_shell.dart';
+import 'screens/auth_gate.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -57,6 +58,9 @@ class AlameinLaundryApp extends StatelessWidget {
         ChangeNotifierProvider<LocaleProvider>.value(value: localeProvider),
         ChangeNotifierProvider<OrdersProvider>.value(value: ordersProvider),
         ChangeNotifierProvider<CartProvider>(create: (_) => CartProvider()),
+        ChangeNotifierProvider<AuthProvider>(
+          create: (_) => AuthProvider()..initialize(),
+        ),
       ],
       child: Consumer<LocaleProvider>(
         builder: (context, locale, _) {
@@ -67,7 +71,7 @@ class AlameinLaundryApp extends StatelessWidget {
             locale: locale.locale,
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
-            home: const RootShell(),
+            home: const AuthGate(),
           );
         },
       ),

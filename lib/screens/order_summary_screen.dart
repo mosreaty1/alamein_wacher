@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/localization_helpers.dart';
 import '../models/pickup_details.dart';
+import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
 import '../providers/orders_provider.dart';
 import '../theme/app_theme.dart';
@@ -18,6 +19,7 @@ class OrderSummaryScreen extends StatelessWidget {
   Future<void> _placeOrder(BuildContext context) async {
     final cart = context.read<CartProvider>();
     final ordersProvider = context.read<OrdersProvider>();
+    final user = context.read<AuthProvider>().user;
 
     final order = await ordersProvider.placeOrder(
       cartLines: cart.selectedLines,
@@ -25,6 +27,8 @@ class OrderSummaryScreen extends StatelessWidget {
       subtotal: cart.subtotal,
       deliveryFee: CartProvider.deliveryFee,
       total: cart.total,
+      userId: user?.uid ?? '',
+      userEmail: user?.email ?? '',
     );
 
     cart.clear();

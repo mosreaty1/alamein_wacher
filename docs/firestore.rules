@@ -18,11 +18,19 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // The Flutter app creates orders without signing in (customers aren't
-    // authenticated), so `create` is open. Reading, updating (status), and
-    // deleting orders is restricted to admins only.
+    // One profile doc per signed-in customer (uid = doc id). Users can only
+    // read/write their own profile; admins can read any of them.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin();
+    }
+
+    // Customers must be signed in (Google Sign-In) to place an order, and
+    // may only create orders under their own uid. Reading, updating
+    // (status), and deleting orders is restricted to admins only.
     match /orders/{orderId} {
-      allow create: if true;
+      allow create: if request.auth != null &&
+        request.resource.data.userId == request.auth.uid;
       allow read, update, delete: if isAdmin();
     }
   }

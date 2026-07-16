@@ -117,5 +117,18 @@
   "commonSave": "حفظ",
   "commonBack": "رجوع",
   "commonDelete": "حذف",
-  "commonClose": "إغلاق"
+  "commonClose": "إغلاق",
+
+  "signInTitle": "مرحبًا بك في مغسلة العلمين",
+  "signInSubtitle": "سجّل الدخول بحساب جوجل لحجز مواعيد الاستلام ومتابعة طلباتك.",
+  "signInWithGoogle": "تسجيل الدخول بحساب جوجل",
+  "signInGenericError": "فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.",
+  "signInUnavailableError": "تعذّر الاتصال الآن. تحقق من اتصالك بالإنترنت وأعد فتح التطبيق.",
+
+  "completeProfileTitle": "خطوة أخيرة",
+  "completeProfileSubtitle": "نحتاج بعض البيانات قبل أن تتمكن من إنشاء طلب.",
+  "saveAndContinue": "حفظ ومتابعة",
+
+  "settingsAccount": "الحساب",
+  "settingsSignOut": "تسجيل الخروج"
 }
