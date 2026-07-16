@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Paste this into Firebase Console → Firestore Database → Rules,
+// or deploy with the Firebase CLI (`firebase deploy --only firestore:rules`).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+
+    // One doc per admin, keyed by lowercase email, e.g. admins/owner@example.com.
+    // Content of the doc doesn't matter — its existence is the allowlist entry.
+    // Only manage this collection from the Firebase Console (no client writes).
+    match /admins/{email} {
+      allow read: if request.auth != null && request.auth.token.email == email;
+      allow write: if false;
+    }
+
+    // The Flutter app creates orders without signing in (customers aren't
+    // authenticated), so `create` is open. Reading, updating (status), and
+    // deleting orders is restricted to admins only.
+    match /orders/{orderId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

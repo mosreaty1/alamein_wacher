@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -11,6 +14,7 @@ import '../models/pickup_details.dart';
 class OrdersProvider extends ChangeNotifier {
   static const _prefsKey = 'laundry_orders';
   static const _uuid = Uuid();
+  static const _ordersCollection = 'orders';
 
   final List<LaundryOrder> _orders = [];
 
@@ -54,6 +58,7 @@ class OrdersProvider extends ChangeNotifier {
     _orders.add(order);
     notifyListeners();
     await _persist();
+    unawaited(_syncToFirestore(order));
     return order;
   }
 
@@ -63,5 +68,22 @@ class OrdersProvider extends ChangeNotifier {
       _prefsKey,
       _orders.map((o) => jsonEncode(o.toJson())).toList(),
     );
+  }
+
+  /// Best-effort push to Firestore so the admin dashboard can see the order.
+  /// Failures (e.g. no network) are swallowed: the order still exists
+  /// locally, which is the source of truth for the customer app.
+  Future<void> _syncToFirestore(LaundryOrder order) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection(_ordersCollection)
+          .doc(order.id)
+          .set({
+        ...order.toJson(),
+        'createdAtTimestamp': FieldValue.serverTimestamp(),
+      });
+    } catch (error) {
+      debugPrint('Failed to sync order ${order.id} to Firestore: $error');
+    }
   }
 }

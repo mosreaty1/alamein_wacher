@@ -1,7 +1,9 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 
+import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/cart_provider.dart';
 import 'providers/locale_provider.dart';
@@ -11,6 +13,17 @@ import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (error, stackTrace) {
+    // The app must keep working offline/local-only even if Firebase can't
+    // be reached (no network, misconfigured project, etc.) — order sync to
+    // Firestore is best-effort, not a hard requirement to launch.
+    debugPrint('Firebase.initializeApp failed: $error\n$stackTrace');
+  }
 
   await initializeDateFormatting('en');
   await initializeDateFormatting('ar');
