@@ -1,0 +1,310 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'Alamein Laundry';
+
+  @override
+  String get appTagline => 'Wash. Iron. Delivered to your door.';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navNewOrder => 'New Order';
+
+  @override
+  String get navOrders => 'Orders';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get homeGreeting => 'Hello!';
+
+  @override
+  String get homeWelcomeMessage => 'Fresh, clean clothes without leaving home.';
+
+  @override
+  String get homeStartOrder => 'Start New Order';
+
+  @override
+  String get homeOurServices => 'Our Services';
+
+  @override
+  String get serviceWashTitle => 'Washing';
+
+  @override
+  String get serviceWashDesc => 'Deep cleaning for all fabric types';
+
+  @override
+  String get serviceIronTitle => 'Ironing';
+
+  @override
+  String get serviceIronDesc => 'Crisp, wrinkle-free finish';
+
+  @override
+  String get serviceWashIronTitle => 'Wash & Iron';
+
+  @override
+  String get serviceWashIronDesc => 'Complete care in one order';
+
+  @override
+  String get serviceDeliveryTitle => 'Pickup & Delivery';
+
+  @override
+  String get serviceDeliveryDesc => 'We come to you, both ways';
+
+  @override
+  String get homeHowItWorks => 'How It Works';
+
+  @override
+  String get howItWorksStep1Title => 'Schedule a Pickup';
+
+  @override
+  String get howItWorksStep1Desc => 'Choose your clothes and pickup time';
+
+  @override
+  String get howItWorksStep2Title => 'We Wash & Iron';
+
+  @override
+  String get howItWorksStep2Desc => 'Handled with care by our team';
+
+  @override
+  String get howItWorksStep3Title => 'We Deliver';
+
+  @override
+  String get howItWorksStep3Desc => 'Fresh clothes back at your door';
+
+  @override
+  String get selectItemsTitle => 'Select Your Clothes';
+
+  @override
+  String get selectItemsSubtitle => 'Choose items, quantities, and ironing';
+
+  @override
+  String get itemShirt => 'Shirt';
+
+  @override
+  String get itemTShirt => 'T-Shirt';
+
+  @override
+  String get itemPants => 'Pants / Trousers';
+
+  @override
+  String get itemDress => 'Dress';
+
+  @override
+  String get itemThobeAbaya => 'Thobe / Abaya';
+
+  @override
+  String get itemJacket => 'Jacket / Coat';
+
+  @override
+  String get itemBedsheet => 'Bedsheet';
+
+  @override
+  String get itemTowel => 'Towel';
+
+  @override
+  String get itemSuit => 'Suit (2-piece)';
+
+  @override
+  String get itemBlanket => 'Blanket';
+
+  @override
+  String get itemOther => 'Other Item';
+
+  @override
+  String get addIroning => 'Add ironing';
+
+  @override
+  String get washPrice => 'Wash';
+
+  @override
+  String get ironPrice => 'Iron';
+
+  @override
+  String get perItem => '/ item';
+
+  @override
+  String itemsSelected(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items selected',
+      one: '1 item selected',
+      zero: 'No items selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get continueButton => 'Continue';
+
+  @override
+  String get noItemsSelectedError =>
+      'Please select at least one item to continue';
+
+  @override
+  String get pickupDetailsTitle => 'Pickup Details';
+
+  @override
+  String get pickupDetailsSubtitle =>
+      'Tell us where and when to collect your clothes';
+
+  @override
+  String get fullName => 'Full Name';
+
+  @override
+  String get phoneNumber => 'Phone Number';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get city => 'City';
+
+  @override
+  String get pickupDate => 'Pickup Date';
+
+  @override
+  String get pickupTime => 'Pickup Time';
+
+  @override
+  String get notesOptional => 'Notes (optional)';
+
+  @override
+  String get notesHint => 'E.g. gate code, landmark, special instructions';
+
+  @override
+  String get selectDate => 'Select date';
+
+  @override
+  String get selectTime => 'Select time';
+
+  @override
+  String get fieldRequiredError => 'This field is required';
+
+  @override
+  String get invalidPhoneError => 'Please enter a valid phone number';
+
+  @override
+  String get orderSummaryTitle => 'Order Summary';
+
+  @override
+  String get itemsSectionTitle => 'Items';
+
+  @override
+  String get pickupInfoSectionTitle => 'Pickup Information';
+
+  @override
+  String get subtotal => 'Subtotal';
+
+  @override
+  String get deliveryFee => 'Delivery Fee';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get placeOrder => 'Place Order';
+
+  @override
+  String get currency => 'EGP';
+
+  @override
+  String get orderConfirmedTitle => 'Order Placed!';
+
+  @override
+  String get orderConfirmedMessage =>
+      'Thank you! We\'ll pick up your clothes as scheduled.';
+
+  @override
+  String get orderNumber => 'Order Number';
+
+  @override
+  String get backToHome => 'Back to Home';
+
+  @override
+  String get viewMyOrders => 'View My Orders';
+
+  @override
+  String get myOrdersTitle => 'My Orders';
+
+  @override
+  String get noOrdersYet => 'No orders yet';
+
+  @override
+  String get noOrdersYetDesc => 'Your laundry orders will appear here';
+
+  @override
+  String get orderStatusPending => 'Pending Pickup';
+
+  @override
+  String get orderStatusInProgress => 'In Progress';
+
+  @override
+  String get orderStatusReady => 'Ready for Delivery';
+
+  @override
+  String get orderStatusDelivered => 'Delivered';
+
+  @override
+  String get orderDetailsTitle => 'Order Details';
+
+  @override
+  String placedOn(String date) {
+    return 'Placed on $date';
+  }
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsLanguageArabic => 'العربية';
+
+  @override
+  String get settingsAbout => 'About the App';
+
+  @override
+  String get settingsAboutDesc =>
+      'Alamein Laundry is a demo laundry pickup, wash, iron & delivery ordering app.';
+
+  @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String get settingsContact => 'Contact & Support';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonClose => 'Close';
+}

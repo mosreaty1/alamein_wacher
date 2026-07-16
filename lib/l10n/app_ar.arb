@@ -1,0 +1,121 @@
+{
+  "@@locale": "ar",
+  "appName": "مغسلة العلمين",
+  "appTagline": "غسيل. كي. توصيل لباب بيتك.",
+
+  "navHome": "الرئيسية",
+  "navNewOrder": "طلب جديد",
+  "navOrders": "طلباتي",
+  "navSettings": "الإعدادات",
+
+  "homeGreeting": "أهلاً بك!",
+  "homeWelcomeMessage": "ملابس نظيفة ومكوية دون مغادرة المنزل.",
+  "homeStartOrder": "ابدأ طلب جديد",
+  "homeOurServices": "خدماتنا",
+  "serviceWashTitle": "غسيل",
+  "serviceWashDesc": "تنظيف عميق لجميع أنواع الأقمشة",
+  "serviceIronTitle": "كي",
+  "serviceIronDesc": "مظهر أنيق وخالٍ من التجاعيد",
+  "serviceWashIronTitle": "غسيل وكي",
+  "serviceWashIronDesc": "عناية كاملة في طلب واحد",
+  "serviceDeliveryTitle": "استلام وتوصيل",
+  "serviceDeliveryDesc": "نأتي إليك ذهابًا وإيابًا",
+  "homeHowItWorks": "كيف تعمل الخدمة",
+  "howItWorksStep1Title": "احجز موعد استلام",
+  "howItWorksStep1Desc": "اختر ملابسك وموعد الاستلام المناسب",
+  "howItWorksStep2Title": "نقوم بالغسيل والكي",
+  "howItWorksStep2Desc": "بعناية فائقة من فريقنا المتخصص",
+  "howItWorksStep3Title": "نوصلها إليك",
+  "howItWorksStep3Desc": "ملابس نظيفة ومكوية أمام باب منزلك",
+
+  "selectItemsTitle": "اختر ملابسك",
+  "selectItemsSubtitle": "حدد الأصناف والكميات وخدمة الكي",
+  "itemShirt": "قميص",
+  "itemTShirt": "تي شيرت",
+  "itemPants": "بنطلون",
+  "itemDress": "فستان",
+  "itemThobeAbaya": "ثوب / عباية",
+  "itemJacket": "جاكيت / معطف",
+  "itemBedsheet": "ملاءة سرير",
+  "itemTowel": "منشفة",
+  "itemSuit": "بدلة (قطعتين)",
+  "itemBlanket": "بطانية",
+  "itemOther": "صنف آخر",
+  "addIroning": "إضافة كي",
+  "washPrice": "غسيل",
+  "ironPrice": "كي",
+  "perItem": "/ للقطعة",
+  "itemsSelected": "{count, plural, =0{لم يتم اختيار أي صنف} =1{تم اختيار صنف واحد} =2{تم اختيار صنفين} few{تم اختيار {count} أصناف} many{تم اختيار {count} صنفًا} other{تم اختيار {count} صنف}}",
+  "@itemsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "continueButton": "متابعة",
+  "noItemsSelectedError": "يرجى اختيار صنف واحد على الأقل للمتابعة",
+
+  "pickupDetailsTitle": "تفاصيل الاستلام",
+  "pickupDetailsSubtitle": "أخبرنا أين ومتى نستلم ملابسك",
+  "fullName": "الاسم الكامل",
+  "phoneNumber": "رقم الهاتف",
+  "address": "العنوان",
+  "city": "المدينة",
+  "pickupDate": "تاريخ الاستلام",
+  "pickupTime": "وقت الاستلام",
+  "notesOptional": "ملاحظات (اختياري)",
+  "notesHint": "مثال: رمز البوابة، علامة مميزة، تعليمات خاصة",
+  "selectDate": "اختر التاريخ",
+  "selectTime": "اختر الوقت",
+  "fieldRequiredError": "هذا الحقل مطلوب",
+  "invalidPhoneError": "يرجى إدخال رقم هاتف صحيح",
+
+  "orderSummaryTitle": "ملخص الطلب",
+  "itemsSectionTitle": "الأصناف",
+  "pickupInfoSectionTitle": "معلومات الاستلام",
+  "subtotal": "المجموع الفرعي",
+  "deliveryFee": "رسوم التوصيل",
+  "total": "الإجمالي",
+  "placeOrder": "تأكيد الطلب",
+  "currency": "جنيه",
+
+  "orderConfirmedTitle": "تم إنشاء طلبك!",
+  "orderConfirmedMessage": "شكرًا لك! سنقوم باستلام ملابسك في الموعد المحدد.",
+  "orderNumber": "رقم الطلب",
+  "backToHome": "العودة للرئيسية",
+  "viewMyOrders": "عرض طلباتي",
+
+  "myOrdersTitle": "طلباتي",
+  "noOrdersYet": "لا توجد طلبات بعد",
+  "noOrdersYetDesc": "ستظهر طلبات الغسيل الخاصة بك هنا",
+  "orderStatusPending": "بانتظار الاستلام",
+  "orderStatusInProgress": "قيد التنفيذ",
+  "orderStatusReady": "جاهز للتوصيل",
+  "orderStatusDelivered": "تم التوصيل",
+  "orderDetailsTitle": "تفاصيل الطلب",
+  "placedOn": "تم الطلب في {date}",
+  "@placedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+
+  "settingsTitle": "الإعدادات",
+  "settingsLanguage": "اللغة",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguageArabic": "العربية",
+  "settingsAbout": "عن التطبيق",
+  "settingsAboutDesc": "مغسلة العلمين تطبيق تجريبي لطلب خدمات استلام وغسيل وكي وتوصيل الملابس.",
+  "settingsVersion": "الإصدار",
+  "settingsContact": "التواصل والدعم",
+
+  "commonCancel": "إلغاء",
+  "commonConfirm": "تأكيد",
+  "commonSave": "حفظ",
+  "commonBack": "رجوع",
+  "commonDelete": "حذف",
+  "commonClose": "إغلاق"
+}

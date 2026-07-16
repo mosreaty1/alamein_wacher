@@ -1,0 +1,223 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+import '../l10n/app_localizations.dart';
+import '../l10n/localization_helpers.dart';
+import '../models/pickup_details.dart';
+import '../providers/cart_provider.dart';
+import '../providers/orders_provider.dart';
+import '../theme/app_theme.dart';
+import 'confirmation_screen.dart';
+
+class OrderSummaryScreen extends StatelessWidget {
+  final PickupDetails pickupDetails;
+
+  const OrderSummaryScreen({super.key, required this.pickupDetails});
+
+  Future<void> _placeOrder(BuildContext context) async {
+    final cart = context.read<CartProvider>();
+    final ordersProvider = context.read<OrdersProvider>();
+
+    final order = await ordersProvider.placeOrder(
+      cartLines: cart.selectedLines,
+      pickupDetails: pickupDetails,
+      subtotal: cart.subtotal,
+      deliveryFee: CartProvider.deliveryFee,
+      total: cart.total,
+    );
+
+    cart.clear();
+
+    if (!context.mounted) return;
+    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => ConfirmationScreen(order: order)),
+      (route) => route.isFirst,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final cart = context.watch<CartProvider>();
+    final dateStr = DateFormat.yMMMd(l10n.localeName).format(pickupDetails.date);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.orderSummaryTitle)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+          children: [
+            Text(l10n.itemsSectionTitle,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Column(
+                children: cart.selectedLines.map((line) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      children: [
+                        Icon(line.item.icon, color: AppTheme.primary, size: 20),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${line.item.type.label(l10n)}  ×${line.quantity}',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600, fontSize: 13.5),
+                              ),
+                              if (line.ironRequested)
+                                Text(
+                                  l10n.addIroning,
+                                  style: TextStyle(
+                                      color: AppTheme.accent,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600),
+                                ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          '${line.lineTotal.toStringAsFixed(0)} ${l10n.currency}',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            const SizedBox(height: 22),
+            Text(l10n.pickupInfoSectionTitle,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _InfoRow(icon: Icons.person_outline, text: pickupDetails.fullName),
+                  _InfoRow(icon: Icons.phone_outlined, text: pickupDetails.phone),
+                  _InfoRow(
+                      icon: Icons.location_on_outlined,
+                      text: '${pickupDetails.address}, ${pickupDetails.city}'),
+                  _InfoRow(
+                      icon: Icons.calendar_today_outlined,
+                      text: '$dateStr  •  ${pickupDetails.timeSlot}'),
+                  if (pickupDetails.notes.isNotEmpty)
+                    _InfoRow(
+                        icon: Icons.notes_outlined, text: pickupDetails.notes),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+            Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  _PriceRow(
+                      label: l10n.subtotal,
+                      value: cart.subtotal,
+                      currency: l10n.currency),
+                  _PriceRow(
+                      label: l10n.deliveryFee,
+                      value: CartProvider.deliveryFee,
+                      currency: l10n.currency),
+                  const Divider(height: 22),
+                  _PriceRow(
+                      label: l10n.total,
+                      value: cart.total,
+                      currency: l10n.currency,
+                      bold: true),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: () => _placeOrder(context),
+              child: Text(l10n.placeOrder),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  final IconData icon;
+  final String text;
+
+  const _InfoRow({required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: Colors.grey.shade600),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(text, style: const TextStyle(fontSize: 13.5)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PriceRow extends StatelessWidget {
+  final String label;
+  final double value;
+  final String currency;
+  final bool bold;
+
+  const _PriceRow({
+    required this.label,
+    required this.value,
+    required this.currency,
+    this.bold = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontSize: bold ? 17 : 13.5,
+      fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+      color: bold ? Colors.black87 : Colors.grey.shade700,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: style),
+          Text('${value.toStringAsFixed(0)} $currency', style: style),
+        ],
+      ),
+    );
+  }
+}

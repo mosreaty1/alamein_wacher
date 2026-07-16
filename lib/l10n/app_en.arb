@@ -1,0 +1,121 @@
+{
+  "@@locale": "en",
+  "appName": "Alamein Laundry",
+  "appTagline": "Wash. Iron. Delivered to your door.",
+
+  "navHome": "Home",
+  "navNewOrder": "New Order",
+  "navOrders": "Orders",
+  "navSettings": "Settings",
+
+  "homeGreeting": "Hello!",
+  "homeWelcomeMessage": "Fresh, clean clothes without leaving home.",
+  "homeStartOrder": "Start New Order",
+  "homeOurServices": "Our Services",
+  "serviceWashTitle": "Washing",
+  "serviceWashDesc": "Deep cleaning for all fabric types",
+  "serviceIronTitle": "Ironing",
+  "serviceIronDesc": "Crisp, wrinkle-free finish",
+  "serviceWashIronTitle": "Wash & Iron",
+  "serviceWashIronDesc": "Complete care in one order",
+  "serviceDeliveryTitle": "Pickup & Delivery",
+  "serviceDeliveryDesc": "We come to you, both ways",
+  "homeHowItWorks": "How It Works",
+  "howItWorksStep1Title": "Schedule a Pickup",
+  "howItWorksStep1Desc": "Choose your clothes and pickup time",
+  "howItWorksStep2Title": "We Wash & Iron",
+  "howItWorksStep2Desc": "Handled with care by our team",
+  "howItWorksStep3Title": "We Deliver",
+  "howItWorksStep3Desc": "Fresh clothes back at your door",
+
+  "selectItemsTitle": "Select Your Clothes",
+  "selectItemsSubtitle": "Choose items, quantities, and ironing",
+  "itemShirt": "Shirt",
+  "itemTShirt": "T-Shirt",
+  "itemPants": "Pants / Trousers",
+  "itemDress": "Dress",
+  "itemThobeAbaya": "Thobe / Abaya",
+  "itemJacket": "Jacket / Coat",
+  "itemBedsheet": "Bedsheet",
+  "itemTowel": "Towel",
+  "itemSuit": "Suit (2-piece)",
+  "itemBlanket": "Blanket",
+  "itemOther": "Other Item",
+  "addIroning": "Add ironing",
+  "washPrice": "Wash",
+  "ironPrice": "Iron",
+  "perItem": "/ item",
+  "itemsSelected": "{count, plural, =0{No items selected} =1{1 item selected} other{{count} items selected}}",
+  "@itemsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "continueButton": "Continue",
+  "noItemsSelectedError": "Please select at least one item to continue",
+
+  "pickupDetailsTitle": "Pickup Details",
+  "pickupDetailsSubtitle": "Tell us where and when to collect your clothes",
+  "fullName": "Full Name",
+  "phoneNumber": "Phone Number",
+  "address": "Address",
+  "city": "City",
+  "pickupDate": "Pickup Date",
+  "pickupTime": "Pickup Time",
+  "notesOptional": "Notes (optional)",
+  "notesHint": "E.g. gate code, landmark, special instructions",
+  "selectDate": "Select date",
+  "selectTime": "Select time",
+  "fieldRequiredError": "This field is required",
+  "invalidPhoneError": "Please enter a valid phone number",
+
+  "orderSummaryTitle": "Order Summary",
+  "itemsSectionTitle": "Items",
+  "pickupInfoSectionTitle": "Pickup Information",
+  "subtotal": "Subtotal",
+  "deliveryFee": "Delivery Fee",
+  "total": "Total",
+  "placeOrder": "Place Order",
+  "currency": "EGP",
+
+  "orderConfirmedTitle": "Order Placed!",
+  "orderConfirmedMessage": "Thank you! We'll pick up your clothes as scheduled.",
+  "orderNumber": "Order Number",
+  "backToHome": "Back to Home",
+  "viewMyOrders": "View My Orders",
+
+  "myOrdersTitle": "My Orders",
+  "noOrdersYet": "No orders yet",
+  "noOrdersYetDesc": "Your laundry orders will appear here",
+  "orderStatusPending": "Pending Pickup",
+  "orderStatusInProgress": "In Progress",
+  "orderStatusReady": "Ready for Delivery",
+  "orderStatusDelivered": "Delivered",
+  "orderDetailsTitle": "Order Details",
+  "placedOn": "Placed on {date}",
+  "@placedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+
+  "settingsTitle": "Settings",
+  "settingsLanguage": "Language",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguageArabic": "العربية",
+  "settingsAbout": "About the App",
+  "settingsAboutDesc": "Alamein Laundry is a demo laundry pickup, wash, iron & delivery ordering app.",
+  "settingsVersion": "Version",
+  "settingsContact": "Contact & Support",
+
+  "commonCancel": "Cancel",
+  "commonConfirm": "Confirm",
+  "commonSave": "Save",
+  "commonBack": "Back",
+  "commonDelete": "Delete",
+  "commonClose": "Close"
+}
