@@ -1,6 +1,6 @@
 {
-    "name": "alamein_washer",
-    "short_name": "alamein_washer",
+    "name": "Alamein Laundry",
+    "short_name": "Alamein Laundry",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
