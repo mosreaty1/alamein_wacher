@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "590174409114",
-    "project_id": "makwa-90662",
-    "storage_bucket": "makwa-90662.firebasestorage.app"
+    "project_number": "504618938907",
+    "project_id": "wacher",
+    "storage_bucket": "wacher.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:590174409114:android:25ae20c07bfce0bf62ea23",
+        "mobilesdk_app_id": "1:504618938907:android:f9a0e7bd5e4f1a42db7ebe",
         "android_client_info": {
           "package_name": "com.alameinwasher.alamein_washer"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDuuHWgdBScqnDsSgIfVqBER-elvrGjKYg"
+          "current_key": "AIzaSyCBSt6lr_9gQoreIV1FLnOFh1y1wKAsj-Y"
         }
       ],
       "services": {

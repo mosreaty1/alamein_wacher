@@ -1,5 +1,5 @@
 // File generated manually from the Firebase console config for the
-// "makwa-90662" project. Regenerate with the FlutterFire CLI
+// "wacher" project. Regenerate with the FlutterFire CLI
 // (`flutterfire configure`) if platform configs change, or to add iOS/macOS.
 
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
@@ -27,20 +27,20 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBj6J4QwBgaK3DQeO5ZSUbg5y4tP4nEKT4',
-    appId: '1:590174409114:web:81fb61789228d7f362ea23',
-    messagingSenderId: '590174409114',
-    projectId: 'makwa-90662',
-    authDomain: 'makwa-90662.firebaseapp.com',
-    storageBucket: 'makwa-90662.firebasestorage.app',
-    measurementId: 'G-GN61G19SH7',
+    apiKey: 'AIzaSyBlL9kxJosl0UaWQAaamqFW2EZIWbtzk9w',
+    appId: '1:504618938907:web:3f1d45245cc4099adb7ebe',
+    messagingSenderId: '504618938907',
+    projectId: 'wacher',
+    authDomain: 'wacher.firebaseapp.com',
+    storageBucket: 'wacher.firebasestorage.app',
+    measurementId: 'G-SRNK6FQ8KN',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDuuHWgdBScqnDsSgIfVqBER-elvrGjKYg',
-    appId: '1:590174409114:android:25ae20c07bfce0bf62ea23',
-    messagingSenderId: '590174409114',
-    projectId: 'makwa-90662',
-    storageBucket: 'makwa-90662.firebasestorage.app',
+    apiKey: 'AIzaSyCBSt6lr_9gQoreIV1FLnOFh1y1wKAsj-Y',
+    appId: '1:504618938907:android:f9a0e7bd5e4f1a42db7ebe',
+    messagingSenderId: '504618938907',
+    projectId: 'wacher',
+    storageBucket: 'wacher.firebasestorage.app',
   );
 }

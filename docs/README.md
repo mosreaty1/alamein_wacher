@@ -1,7 +1,7 @@
 # Alamein Laundry — Admin Dashboard
 
 A static (no build step) admin dashboard for the Alamein Laundry Firebase
-project (`makwa-90662`). Shows live orders placed from the Flutter app,
+project (`wacher`). Shows live orders placed from the Flutter app,
 lets you filter/search them, update order status, and view/delete an
 order's full detail. Gated behind Google Sign-In, restricted to an
 email allowlist stored in Firestore.
