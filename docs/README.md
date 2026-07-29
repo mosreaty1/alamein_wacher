@@ -10,29 +10,34 @@ project (`wacher`). Two tabs:
   delete clothing items, their wash/iron prices, and a photo for each,
   or toggle one inactive without deleting it.
 
-Gated behind Google Sign-In, restricted to an email allowlist stored in
-Firestore.
+Gated behind email/password sign-in, restricted to an email allowlist
+stored in Firestore. (The Flutter *customer* app uses a separate sign-in
+method — Google Sign-In — since that's a different audience; see step 1.)
 
 ## One-time setup (in the Firebase Console)
 
-1. **Enable Google Sign-In** — Authentication → Sign-in method → enable
-   "Google". This is required for both the dashboard *and* the Flutter
-   app, which now requires customers to sign in with Google before they
-   can place an order.
-2. **Register the Android app's SHA-1/SHA-256 fingerprint** — Project
+1. **Enable both sign-in providers** — Authentication → Sign-in method:
+   - enable **Email/Password** — this is what the admin dashboard uses.
+   - enable **Google** — this is what the Flutter *customer* app uses;
+     customers must sign in with Google before they can place an order.
+2. **Create an admin login** — Authentication → Users → **Add user** →
+   enter the admin's email and a password. This is the account you'll use
+   to sign into the dashboard (separate from step 4, which grants that
+   account *access* once it exists).
+3. **Register the Android app's SHA-1/SHA-256 fingerprint** — Project
    Settings → your Android app → Add fingerprint. Without this, Google
    Sign-In on Android fails with a `DEVELOPER_ERROR`. Every machine/CI
    environment that builds the app has its own debug keystore and needs
    its own fingerprint added (a real Play Store release would use one
    stable release-keystore fingerprint instead). See the APK build notes
    for the fingerprint of the currently-shipped `dist/` build.
-3. **Enable Storage** — Storage → Get started (default bucket is fine).
+4. **Enable Storage** — Storage → Get started (default bucket is fine).
    Needed for catalog photos and customer-uploaded item photos.
-4. **Deploy the Firestore security rules** — Firestore Database → Rules →
+5. **Deploy the Firestore security rules** — Firestore Database → Rules →
    paste the contents of [`firestore.rules`](./firestore.rules) → Publish.
    These rules:
    - only let a **signed-in customer** create an order, and only under
-     their own `userId` (the Flutter app now requires Google Sign-In),
+     their own `userId` (the Flutter app requires Google Sign-In),
    - only let signed-in **admins** read, update, or delete orders,
    - let any signed-in customer **read** the catalog (`catalog_items`),
      but only admins can add/edit/delete items,
@@ -41,24 +46,24 @@ Firestore.
    - let a signed-in user read *their own* `admins/{email}` doc (so the
      dashboard can check "am I an admin?"), but nobody can write to the
      `admins` collection from a client.
-5. **Deploy the Storage security rules** — Storage → Rules → paste the
+6. **Deploy the Storage security rules** — Storage → Rules → paste the
    contents of [`storage.rules`](./storage.rules) → Publish. These let
    any signed-in customer view catalog photos, only admins upload/replace
    them, and a customer can only upload an order-item photo into their
    own folder (visible to them and to admins).
-6. **Add yourself as an admin** — Firestore Database → Data → start a
+7. **Add that email as an admin** — Firestore Database → Data → start a
    collection named `admins` → create a document whose **document ID is
-   your Google account's email, lowercase** (e.g. `you@gmail.com`) → any
-   field, e.g. `{ role: "admin" }` → Save. Repeat for each admin you want
-   to grant access to. (This is separate from being a *customer* — an
-   admin doesn't need a `users/{uid}` doc, and a customer doesn't need an
-   `admins/{email}` doc.)
-7. Open the dashboard, sign in with that Google account, and go to the
-   **Catalog** tab → **Seed default catalog** to populate the original 11
-   items (with prices, no photos yet) so the app has something to show —
-   or start from scratch with **+ Add Item**.
+   the email you used in step 2, lowercase** (e.g. `you@example.com`) →
+   any field, e.g. `{ role: "admin" }` → Save. Repeat for each admin you
+   want to grant access to. Without this doc, the login succeeds but the
+   dashboard shows "Access denied" — step 2 creates the *account*, this
+   step grants it *access*.
+8. Open the dashboard and sign in with that email/password, then go to
+   the **Catalog** tab → **Seed default catalog** to populate the
+   original 11 items (with prices, no photos yet) so the app has
+   something to show — or start from scratch with **+ Add Item**.
 
-If you sign in before step 6, you'll land on an "Access denied" screen —
+If you sign in before step 7, you'll land on an "Access denied" screen —
 that's expected. Add the admin doc, then sign in again.
 
 ## Deploying to GitHub Pages
@@ -72,9 +77,7 @@ This folder is meant to be served as-is (`docs/` on the default branch):
 
 No build step, no secrets to inject — `firebase-config.js` already has the
 project's public web config (Firebase web API keys are not secret; access
-is enforced by the security rules above, not by hiding this file). Also
-add this Pages URL as an **authorized domain** for Google Sign-In:
-Authentication → Settings → Authorized domains.
+is enforced by the security rules above, not by hiding this file).
 
 ## Data model
 

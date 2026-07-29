@@ -1,8 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import {
   getAuth,
-  GoogleAuthProvider,
-  signInWithPopup,
+  signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
@@ -79,7 +78,10 @@ const screens = {
   dashboard: document.getElementById("dashboard-screen"),
 };
 
-const googleSignInBtn = document.getElementById("google-signin-btn");
+const loginForm = document.getElementById("login-form");
+const loginEmailInput = document.getElementById("login-email");
+const loginPasswordInput = document.getElementById("login-password");
+const loginSubmitBtn = document.getElementById("login-submit-btn");
 const loginError = document.getElementById("login-error");
 const deniedEmail = document.getElementById("denied-email");
 const deniedSignOutBtn = document.getElementById("denied-signout-btn");
@@ -153,13 +155,21 @@ tabButtons.forEach((btn) => {
 });
 
 // ---------- Auth ----------
-googleSignInBtn.addEventListener("click", async () => {
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
   loginError.classList.add("hidden");
+  loginSubmitBtn.disabled = true;
   try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
+    await signInWithEmailAndPassword(
+      auth,
+      loginEmailInput.value.trim(),
+      loginPasswordInput.value
+    );
   } catch (error) {
     loginError.textContent = describeAuthError(error);
     loginError.classList.remove("hidden");
+  } finally {
+    loginSubmitBtn.disabled = false;
   }
 });
 
@@ -167,8 +177,15 @@ deniedSignOutBtn.addEventListener("click", () => signOut(auth));
 signOutBtn.addEventListener("click", () => signOut(auth));
 
 function describeAuthError(error) {
-  if (error && error.code === "auth/popup-closed-by-user") {
-    return "Sign-in was cancelled.";
+  const code = error && error.code;
+  if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+    return "Incorrect email or password.";
+  }
+  if (code === "auth/invalid-email") {
+    return "Enter a valid email address.";
+  }
+  if (code === "auth/too-many-requests") {
+    return "Too many attempts. Try again later.";
   }
   return `Sign-in failed: ${error && error.message ? error.message : error}`;
 }
