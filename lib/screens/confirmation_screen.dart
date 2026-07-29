@@ -65,6 +65,15 @@ class ConfirmationScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 14),
+              Text(
+                order.isExpress ? l10n.orderEtaExpress : l10n.orderEtaStandard,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    color: AppTheme.purple,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 32),
               SizedBox(
                 width: double.infinity,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -28,7 +29,8 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
   Future<void> _placeOrder(BuildContext context) async {
     final cart = context.read<CartProvider>();
     final ordersProvider = context.read<OrdersProvider>();
-    final user = context.read<AuthProvider>().user;
+    final authProvider = context.read<AuthProvider>();
+    final user = authProvider.user;
 
     setState(() => _placing = true);
 
@@ -37,10 +39,17 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
       pickupDetails: widget.pickupDetails,
       subtotal: cart.subtotal,
       deliveryFee: cart.deliveryFee,
+      isExpress: cart.isExpress,
+      expressFee: cart.expressFee,
       total: cart.total,
       userId: user?.uid ?? '',
       userEmail: user?.email ?? '',
     );
+
+    unawaited(authProvider.saveAddress(
+      address: widget.pickupDetails.address,
+      city: widget.pickupDetails.city,
+    ));
 
     cart.clear();
 
@@ -83,7 +92,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                       children: [
                         _LineThumb(
                           imageUrl: line.item.imageUrl,
-                          photo: line.photo,
+                          photo: line.photos.isNotEmpty ? line.photos.first : null,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -146,6 +155,25 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               ),
             ),
             const SizedBox(height: 22),
+            Text(l10n.deliveryOptionsTitle,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            _DeliverySpeedOption(
+              title: l10n.deliveryStandardTitle,
+              description: l10n.deliveryStandardDesc,
+              selected: !cart.isExpress,
+              onTap: () => context.read<CartProvider>().setExpress(false),
+            ),
+            const SizedBox(height: 10),
+            _DeliverySpeedOption(
+              title: l10n.deliveryExpressTitle,
+              description:
+                  '${l10n.deliveryExpressDesc} • +${cart.expressFee.toStringAsFixed(0)} ${l10n.currency}',
+              selected: cart.isExpress,
+              onTap: () => context.read<CartProvider>().setExpress(true),
+            ),
+            const SizedBox(height: 22),
             Container(
               width: double.infinity,
               decoration: BoxDecoration(
@@ -163,6 +191,11 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                       label: l10n.deliveryFee,
                       value: cart.deliveryFee,
                       currency: l10n.currency),
+                  if (cart.isExpress)
+                    _PriceRow(
+                        label: l10n.expressFee,
+                        value: cart.expressFee,
+                        currency: l10n.currency),
                   const Divider(height: 22),
                   _PriceRow(
                       label: l10n.total,
@@ -187,6 +220,68 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                   : Text(l10n.placeOrder),
             ),
             const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DeliverySpeedOption extends StatelessWidget {
+  final String title;
+  final String description;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _DeliverySpeedOption({
+    required this.title,
+    required this.description,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? AppTheme.purple : Colors.grey.shade200,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              selected ? Icons.check_circle : Icons.circle_outlined,
+              color: selected ? AppTheme.purple : Colors.grey.shade400,
+              size: 20,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 13.5),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    description,
+                    style:
+                        TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

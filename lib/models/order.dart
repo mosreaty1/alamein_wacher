@@ -10,7 +10,10 @@ class OrderLineItem {
   final bool ironRequested;
   final double washPrice;
   final double ironPrice;
-  final String? photoUrl;
+
+  /// One photo per selected unit, same order as picked (nullable entries
+  /// mean that particular upload failed — the order still goes through).
+  final List<String?> photoUrls;
 
   const OrderLineItem({
     required this.itemId,
@@ -20,7 +23,7 @@ class OrderLineItem {
     required this.ironRequested,
     required this.washPrice,
     required this.ironPrice,
-    this.photoUrl,
+    this.photoUrls = const [],
   });
 
   double get lineTotal =>
@@ -34,10 +37,11 @@ class OrderLineItem {
         'ironRequested': ironRequested,
         'washPrice': washPrice,
         'ironPrice': ironPrice,
-        'photoUrl': photoUrl,
+        'photoUrls': photoUrls,
       };
 
   factory OrderLineItem.fromJson(Map<String, dynamic> json) {
+    final legacyPhotoUrl = json['photoUrl'] as String?;
     return OrderLineItem(
       itemId: json['itemId'] as String? ?? json['type'] as String? ?? '',
       nameEn: json['nameEn'] as String? ?? '',
@@ -46,7 +50,8 @@ class OrderLineItem {
       ironRequested: json['ironRequested'] as bool,
       washPrice: (json['washPrice'] as num).toDouble(),
       ironPrice: (json['ironPrice'] as num).toDouble(),
-      photoUrl: json['photoUrl'] as String?,
+      photoUrls: (json['photoUrls'] as List?)?.map((e) => e as String?).toList() ??
+          (legacyPhotoUrl != null ? [legacyPhotoUrl] : const []),
     );
   }
 }
@@ -57,6 +62,8 @@ class LaundryOrder {
   final PickupDetails pickupDetails;
   final double subtotal;
   final double deliveryFee;
+  final bool isExpress;
+  final double expressFee;
   final double total;
   final DateTime createdAt;
   final OrderStatus status;
@@ -73,6 +80,8 @@ class LaundryOrder {
     required this.createdAt,
     required this.userId,
     required this.userEmail,
+    this.isExpress = false,
+    this.expressFee = 0,
     this.status = OrderStatus.pending,
   });
 
@@ -84,6 +93,8 @@ class LaundryOrder {
         'pickupDetails': pickupDetails.toJson(),
         'subtotal': subtotal,
         'deliveryFee': deliveryFee,
+        'isExpress': isExpress,
+        'expressFee': expressFee,
         'total': total,
         'createdAt': createdAt.toIso8601String(),
         'status': status.name,
@@ -101,6 +112,8 @@ class LaundryOrder {
           PickupDetails.fromJson(json['pickupDetails'] as Map<String, dynamic>),
       subtotal: (json['subtotal'] as num).toDouble(),
       deliveryFee: (json['deliveryFee'] as num).toDouble(),
+      isExpress: json['isExpress'] as bool? ?? false,
+      expressFee: (json['expressFee'] as num?)?.toDouble() ?? 0,
       total: (json['total'] as num).toDouble(),
       createdAt: DateTime.parse(json['createdAt'] as String),
       status: OrderStatus.values.byName(json['status'] as String),

@@ -11,6 +11,7 @@
   "homeGreeting": "أهلاً بك!",
   "homeWelcomeMessage": "ملابس نظيفة ومكوية دون مغادرة المنزل.",
   "homeStartOrder": "ابدأ طلب جديد",
+  "homeCategoriesTitle": "تصفح الأصناف",
   "homeHowItWorks": "كيف تعمل الخدمة",
   "howItWorksStep1Title": "احجز موعد استلام",
   "howItWorksStep1Desc": "اختر ملابسك وموعد الاستلام المناسب",
@@ -25,8 +26,15 @@
   "washPrice": "غسيل",
   "ironPrice": "كي",
   "perItem": "/ للقطعة",
-  "addItemPhoto": "أضف صورة لهذا الصنف (اختياري)",
-  "changeItemPhoto": "تغيير الصورة",
+  "photosRequiredLabel": "{count, plural, =1{صورة واحدة مطلوبة} =2{صورتان مطلوبتان} few{{count} صور مطلوبة} many{{count} صورة مطلوبة} other{{count} صورة مطلوبة}}",
+  "@photosRequiredLabel": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "photosRequiredError": "أضف صورة لكل قطعة للمتابعة",
   "photoSourceTitle": "إضافة صورة",
   "photoSourceCamera": "التقاط صورة",
   "photoSourceGallery": "اختيار من المعرض",
@@ -65,12 +73,21 @@
   "pickupInfoSectionTitle": "معلومات الاستلام",
   "subtotal": "المجموع الفرعي",
   "deliveryFee": "رسوم التوصيل",
+  "expressFee": "رسوم التوصيل السريع",
   "total": "الإجمالي",
   "placeOrder": "تأكيد الطلب",
   "currency": "جنيه",
 
+  "deliveryOptionsTitle": "سرعة التوصيل",
+  "deliveryStandardTitle": "عادي",
+  "deliveryStandardDesc": "يصل خلال 24 ساعة",
+  "deliveryExpressTitle": "سريع",
+  "deliveryExpressDesc": "يصل خلال 12 ساعة",
+
   "orderConfirmedTitle": "تم إنشاء طلبك!",
   "orderConfirmedMessage": "شكرًا لك! سنقوم باستلام ملابسك في الموعد المحدد.",
+  "orderEtaStandard": "يصل خلال 24 ساعة",
+  "orderEtaExpress": "توصيل سريع: يصل خلال 12 ساعة",
   "orderNumber": "رقم الطلب",
   "backToHome": "العودة للرئيسية",
   "viewMyOrders": "عرض طلباتي",

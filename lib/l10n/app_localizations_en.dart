@@ -36,6 +36,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeStartOrder => 'Start New Order';
 
   @override
+  String get homeCategoriesTitle => 'Browse Categories';
+
+  @override
   String get homeHowItWorks => 'How It Works';
 
   @override
@@ -75,10 +78,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get perItem => '/ item';
 
   @override
-  String get addItemPhoto => 'Add a photo of this item (optional)';
+  String photosRequiredLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos required',
+      one: '1 photo required',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get changeItemPhoto => 'Change photo';
+  String get photosRequiredError => 'Add a photo for every piece to continue';
 
   @override
   String get photoSourceTitle => 'Add a photo';
@@ -181,6 +192,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveryFee => 'Delivery Fee';
 
   @override
+  String get expressFee => 'Express Fee';
+
+  @override
   String get total => 'Total';
 
   @override
@@ -190,11 +204,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currency => 'EGP';
 
   @override
+  String get deliveryOptionsTitle => 'Delivery Speed';
+
+  @override
+  String get deliveryStandardTitle => 'Standard';
+
+  @override
+  String get deliveryStandardDesc => 'Arrives within 24 hours';
+
+  @override
+  String get deliveryExpressTitle => 'Express';
+
+  @override
+  String get deliveryExpressDesc => 'Arrives within 12 hours';
+
+  @override
   String get orderConfirmedTitle => 'Order Placed!';
 
   @override
   String get orderConfirmedMessage =>
       'Thank you! We\'ll pick up your clothes as scheduled.';
+
+  @override
+  String get orderEtaStandard => 'Arrives within 24 hours';
+
+  @override
+  String get orderEtaExpress => 'Express: arrives within 12 hours';
 
   @override
   String get orderNumber => 'Order Number';

@@ -38,6 +38,8 @@ class OrdersProvider extends ChangeNotifier {
     required PickupDetails pickupDetails,
     required double subtotal,
     required double deliveryFee,
+    required bool isExpress,
+    required double expressFee,
     required double total,
     required String userId,
     required String userEmail,
@@ -46,8 +48,12 @@ class OrdersProvider extends ChangeNotifier {
 
     final items = <OrderLineItem>[];
     for (final line in cartLines) {
-      final photoUrl =
-          await _uploadPhoto(line.photo, userId, orderId, line.item.id);
+      final photoUrls = <String?>[];
+      for (var i = 0; i < line.photos.length; i++) {
+        photoUrls.add(
+          await _uploadPhoto(line.photos[i], userId, orderId, line.item.id, i),
+        );
+      }
       items.add(OrderLineItem(
         itemId: line.item.id,
         nameEn: line.item.nameEn,
@@ -56,7 +62,7 @@ class OrdersProvider extends ChangeNotifier {
         ironRequested: line.ironRequested,
         washPrice: line.item.washPrice,
         ironPrice: line.item.ironPrice,
-        photoUrl: photoUrl,
+        photoUrls: photoUrls,
       ));
     }
 
@@ -66,6 +72,8 @@ class OrdersProvider extends ChangeNotifier {
       pickupDetails: pickupDetails,
       subtotal: subtotal,
       deliveryFee: deliveryFee,
+      isExpress: isExpress,
+      expressFee: expressFee,
       total: total,
       createdAt: DateTime.now(),
       userId: userId,
@@ -93,12 +101,13 @@ class OrdersProvider extends ChangeNotifier {
     String userId,
     String orderId,
     String itemId,
+    int index,
   ) async {
     if (photo == null) return null;
     try {
       final bytes = await photo.readAsBytes();
       final ref = FirebaseStorage.instance
-          .ref('order_photos/$userId/$orderId/$itemId.jpg');
+          .ref('order_photos/$userId/$orderId/${itemId}_$index.jpg');
       await ref.putData(
         bytes,
         SettableMetadata(contentType: photo.mimeType ?? 'image/jpeg'),

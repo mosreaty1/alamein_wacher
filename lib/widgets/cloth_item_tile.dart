@@ -11,7 +11,7 @@ class ClothItemTile extends StatelessWidget {
   final CartItem cartItem;
   final ValueChanged<int> onQuantityChanged;
   final ValueChanged<bool> onIronChanged;
-  final VoidCallback onPhotoTap;
+  final ValueChanged<int> onPhotoTap;
 
   const ClothItemTile({
     super.key,
@@ -89,9 +89,9 @@ class ClothItemTile extends StatelessWidget {
               ),
               const SizedBox(height: 4),
             ],
-            _PhotoPickerRow(
-              photo: cartItem.photo,
-              onTap: onPhotoTap,
+            _PhotoSlotsRow(
+              photos: cartItem.photos,
+              onSlotTap: onPhotoTap,
               l10n: l10n,
             ),
           ],
@@ -140,78 +140,89 @@ class _ItemThumbnail extends StatelessWidget {
   }
 }
 
-class _PhotoPickerRow extends StatelessWidget {
-  final XFile? photo;
-  final VoidCallback onTap;
+class _PhotoSlotsRow extends StatelessWidget {
+  final List<XFile?> photos;
+  final ValueChanged<int> onSlotTap;
   final AppLocalizations l10n;
 
-  const _PhotoPickerRow({
-    required this.photo,
-    required this.onTap,
+  const _PhotoSlotsRow({
+    required this.photos,
+    required this.onSlotTap,
     required this.l10n,
   });
 
   @override
   Widget build(BuildContext context) {
-    final localPhoto = photo;
-    if (localPhoto == null) {
-      return InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade300),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.add_a_photo_outlined,
-                  size: 18, color: AppTheme.primary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l10n.addItemPhoto,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ],
-          ),
+    final complete = photos.every((p) => p != null);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.photosRequiredLabel(photos.length),
+          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
         ),
-      );
-    }
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: List.generate(photos.length, (index) {
+            return _PhotoSlot(
+              photo: photos[index],
+              onTap: () => onSlotTap(index),
+            );
+          }),
+        ),
+        if (!complete) ...[
+          const SizedBox(height: 6),
+          Text(
+            l10n.photosRequiredError,
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.error, fontSize: 11.5),
+          ),
+        ],
+      ],
+    );
+  }
+}
 
+class _PhotoSlot extends StatelessWidget {
+  final XFile? photo;
+  final VoidCallback onTap;
+
+  const _PhotoSlot({required this.photo, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final localPhoto = photo;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              width: 40,
-              height: 40,
-              child: FutureBuilder<Uint8List>(
-                future: localPhoto.readAsBytes(),
-                builder: (context, snapshot) {
-                  if (!snapshot.hasData) {
-                    return Container(color: Colors.grey.shade100);
-                  }
-                  return Image.memory(snapshot.data!, fit: BoxFit.cover);
-                },
+      child: Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: localPhoto == null
+                ? Colors.grey.shade300
+                : AppTheme.primary,
+          ),
+        ),
+        child: localPhoto == null
+            ? Icon(Icons.add_a_photo_outlined,
+                size: 18, color: Colors.grey.shade500)
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(9),
+                child: FutureBuilder<Uint8List>(
+                  future: localPhoto.readAsBytes(),
+                  builder: (context, snapshot) {
+                    if (!snapshot.hasData) {
+                      return Container(color: Colors.grey.shade100);
+                    }
+                    return Image.memory(snapshot.data!, fit: BoxFit.cover);
+                  },
+                ),
               ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            l10n.changeItemPhoto,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.primary,
-            ),
-          ),
-        ],
       ),
     );
   }

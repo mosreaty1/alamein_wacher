@@ -152,6 +152,12 @@ abstract class AppLocalizations {
   /// **'Start New Order'**
   String get homeStartOrder;
 
+  /// No description provided for @homeCategoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse Categories'**
+  String get homeCategoriesTitle;
+
   /// No description provided for @homeHowItWorks.
   ///
   /// In en, this message translates to:
@@ -230,17 +236,17 @@ abstract class AppLocalizations {
   /// **'/ item'**
   String get perItem;
 
-  /// No description provided for @addItemPhoto.
+  /// No description provided for @photosRequiredLabel.
   ///
   /// In en, this message translates to:
-  /// **'Add a photo of this item (optional)'**
-  String get addItemPhoto;
+  /// **'{count, plural, =1{1 photo required} other{{count} photos required}}'**
+  String photosRequiredLabel(num count);
 
-  /// No description provided for @changeItemPhoto.
+  /// No description provided for @photosRequiredError.
   ///
   /// In en, this message translates to:
-  /// **'Change photo'**
-  String get changeItemPhoto;
+  /// **'Add a photo for every piece to continue'**
+  String get photosRequiredError;
 
   /// No description provided for @photoSourceTitle.
   ///
@@ -416,6 +422,12 @@ abstract class AppLocalizations {
   /// **'Delivery Fee'**
   String get deliveryFee;
 
+  /// No description provided for @expressFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Express Fee'**
+  String get expressFee;
+
   /// No description provided for @total.
   ///
   /// In en, this message translates to:
@@ -434,6 +446,36 @@ abstract class AppLocalizations {
   /// **'EGP'**
   String get currency;
 
+  /// No description provided for @deliveryOptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Speed'**
+  String get deliveryOptionsTitle;
+
+  /// No description provided for @deliveryStandardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get deliveryStandardTitle;
+
+  /// No description provided for @deliveryStandardDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrives within 24 hours'**
+  String get deliveryStandardDesc;
+
+  /// No description provided for @deliveryExpressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Express'**
+  String get deliveryExpressTitle;
+
+  /// No description provided for @deliveryExpressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrives within 12 hours'**
+  String get deliveryExpressDesc;
+
   /// No description provided for @orderConfirmedTitle.
   ///
   /// In en, this message translates to:
@@ -445,6 +487,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thank you! We\'ll pick up your clothes as scheduled.'**
   String get orderConfirmedMessage;
+
+  /// No description provided for @orderEtaStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrives within 24 hours'**
+  String get orderEtaStandard;
+
+  /// No description provided for @orderEtaExpress.
+  ///
+  /// In en, this message translates to:
+  /// **'Express: arrives within 12 hours'**
+  String get orderEtaExpress;
 
   /// No description provided for @orderNumber.
   ///

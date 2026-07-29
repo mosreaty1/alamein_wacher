@@ -96,10 +96,12 @@ orders/{orderId}
   id: string
   status: "pending" | "inProgress" | "ready" | "delivered"
   subtotal, deliveryFee, total: number
+  isExpress: boolean       (12-hour express delivery vs the 24-hour standard)
+  expressFee: number       (surcharge snapshot at order time, only meaningful if isExpress)
   createdAt: ISO 8601 string
   userId: string   (Firebase Auth uid of the customer who placed it)
   userEmail: string
-  items: [{ itemId, nameEn, nameAr, quantity, ironRequested, washPrice, ironPrice, photoUrl }]
+  items: [{ itemId, nameEn, nameAr, quantity, ironRequested, washPrice, ironPrice, photoUrls }]
   pickupDetails: { fullName, phone, address, city, date, timeSlot, notes }
 ```
 
@@ -120,17 +122,20 @@ catalog_items/{itemId}
 ```
 settings/app
   deliveryFee: number
+  expressFee: number    (surcharge charged when a customer opts into 12-hour express delivery)
   timeSlots: string[]   (e.g. ["09:00 - 12:00", "12:00 - 16:00"])
 ```
 
-Customer profiles collected at sign-up live separately in
-`users/{uid}`: `{ uid, email, fullName, phone, photoUrl, updatedAt }`.
+Customer profiles live in `users/{uid}`:
+`{ uid, email, fullName, phone, address, city, photoUrl, updatedAt }`.
+`address`/`city` are written automatically after each order so the next
+order's pickup form is prefilled — customers can still edit them per order.
 
-`items[].photoUrl` on an order is a snapshot at order time (Storage path
-`order_photos/{userId}/{orderId}/{itemId}.jpg`) — it doesn't change even
-if the customer or catalog data changes later. `nameEn`/`nameAr`/prices
-on an order line are snapshots too, so editing a catalog item's price
-never rewrites historical orders.
+`items[].photoUrls` on an order is a snapshot at order time (Storage path
+`order_photos/{userId}/{orderId}/{itemId}_{index}.jpg`, one required photo
+per unit of quantity) — it doesn't change even if the customer or catalog
+data changes later. `nameEn`/`nameAr`/prices on an order line are snapshots
+too, so editing a catalog item's price never rewrites historical orders.
 
 Changing `status` from the dashboard writes straight to Firestore; the
 Flutter app doesn't currently read status changes back (it's a

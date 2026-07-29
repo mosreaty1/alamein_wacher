@@ -114,11 +114,14 @@ class AuthProvider extends ChangeNotifier {
   Future<void> saveProfile({required String fullName, required String phone}) async {
     final user = _user;
     if (user == null) return;
+    final existing = _profile;
     final profile = UserProfile(
       uid: user.uid,
       email: user.email ?? '',
       fullName: fullName.trim(),
       phone: phone.trim(),
+      address: existing?.address ?? '',
+      city: existing?.city ?? '',
       photoUrl: user.photoURL,
     );
     await FirebaseFirestore.instance
@@ -127,6 +130,25 @@ class AuthProvider extends ChangeNotifier {
         .set(profile.toJson());
     _profile = profile;
     notifyListeners();
+  }
+
+  /// Called after a successful order so the next order can be prefilled
+  /// automatically — best-effort, never blocks checkout.
+  Future<void> saveAddress({required String address, required String city}) async {
+    final user = _user;
+    final existing = _profile;
+    if (user == null || existing == null) return;
+    final updated = existing.copyWith(address: address.trim(), city: city.trim());
+    try {
+      await FirebaseFirestore.instance
+          .collection(_usersCollection)
+          .doc(user.uid)
+          .set(updated.toJson(), SetOptions(merge: true));
+      _profile = updated;
+      notifyListeners();
+    } catch (error) {
+      debugPrint('Failed to save address for next order: $error');
+    }
   }
 
   Future<void> signOut() async {

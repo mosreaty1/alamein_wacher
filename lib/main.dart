@@ -70,7 +70,8 @@ class AlameinLaundryApp extends StatelessWidget {
           create: (_) => CartProvider(),
           update: (_, catalog, settings, cart) => (cart ?? CartProvider())
             ..syncCatalog(catalog.items)
-            ..syncDeliveryFee(settings.deliveryFee),
+            ..syncDeliveryFee(settings.deliveryFee)
+            ..syncExpressFee(settings.expressFee),
         ),
         ChangeNotifierProvider<AuthProvider>(
           create: (_) => AuthProvider()..initialize(),

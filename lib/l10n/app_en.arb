@@ -11,6 +11,7 @@
   "homeGreeting": "Hello!",
   "homeWelcomeMessage": "Fresh, clean clothes without leaving home.",
   "homeStartOrder": "Start New Order",
+  "homeCategoriesTitle": "Browse Categories",
   "homeHowItWorks": "How It Works",
   "howItWorksStep1Title": "Schedule a Pickup",
   "howItWorksStep1Desc": "Choose your clothes and pickup time",
@@ -25,8 +26,15 @@
   "washPrice": "Wash",
   "ironPrice": "Iron",
   "perItem": "/ item",
-  "addItemPhoto": "Add a photo of this item (optional)",
-  "changeItemPhoto": "Change photo",
+  "photosRequiredLabel": "{count, plural, =1{1 photo required} other{{count} photos required}}",
+  "@photosRequiredLabel": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "photosRequiredError": "Add a photo for every piece to continue",
   "photoSourceTitle": "Add a photo",
   "photoSourceCamera": "Take a photo",
   "photoSourceGallery": "Choose from gallery",
@@ -65,12 +73,21 @@
   "pickupInfoSectionTitle": "Pickup Information",
   "subtotal": "Subtotal",
   "deliveryFee": "Delivery Fee",
+  "expressFee": "Express Fee",
   "total": "Total",
   "placeOrder": "Place Order",
   "currency": "EGP",
 
+  "deliveryOptionsTitle": "Delivery Speed",
+  "deliveryStandardTitle": "Standard",
+  "deliveryStandardDesc": "Arrives within 24 hours",
+  "deliveryExpressTitle": "Express",
+  "deliveryExpressDesc": "Arrives within 12 hours",
+
   "orderConfirmedTitle": "Order Placed!",
   "orderConfirmedMessage": "Thank you! We'll pick up your clothes as scheduled.",
+  "orderEtaStandard": "Arrives within 24 hours",
+  "orderEtaExpress": "Express: arrives within 12 hours",
   "orderNumber": "Order Number",
   "backToHome": "Back to Home",
   "viewMyOrders": "View My Orders",

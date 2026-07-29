@@ -101,6 +101,7 @@ const addItemBtn = document.getElementById("add-item-btn");
 const settingsForm = document.getElementById("settings-form");
 const settingsLoading = document.getElementById("settings-loading");
 const settingsDeliveryFeeInput = document.getElementById("settings-delivery-fee");
+const settingsExpressFeeInput = document.getElementById("settings-express-fee");
 const timeSlotsList = document.getElementById("time-slots-list");
 const addTimeSlotBtn = document.getElementById("add-time-slot-btn");
 const settingsSaveBtn = document.getElementById("settings-save-btn");
@@ -318,7 +319,7 @@ function buildOrderRow(order) {
     <td>${escapeHtml(pickup.fullName || "—")}</td>
     <td>${escapeHtml(pickup.phone || "—")}</td>
     <td>${itemCount} item${itemCount === 1 ? "" : "s"}</td>
-    <td>${formatNumber(order.total)} EGP</td>
+    <td>${formatNumber(order.total)} EGP${order.isExpress ? ' <span title="Express delivery">⚡</span>' : ""}</td>
     <td>${escapeHtml(formatPickup(pickup))}</td>
     <td>${escapeHtml(formatDate(order.createdAt))}</td>
     <td></td>
@@ -381,23 +382,31 @@ function openOrderModal(order) {
   modalOrderId.textContent = `#${order.id}`;
 
   const itemsHtml = (order.items || [])
-    .map(
-      (item) => `
-      <div class="item-row">
-        <div style="display:flex;align-items:center;gap:10px;">
-          ${
-            item.photoUrl
-              ? `<img src="${escapeHtml(item.photoUrl)}" alt="" style="width:36px;height:36px;border-radius:8px;object-fit:cover;flex-shrink:0;" />`
-              : `<span style="width:36px;height:36px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;">🧺</span>`
-          }
-          <div>
-            <span class="item-name">${escapeHtml(itemDisplayName(item))} ×${item.quantity}</span>
-            ${item.ironRequested ? '<span class="item-iron-badge">Add ironing</span>' : ""}
-          </div>
+    .map((item) => {
+      const photoUrls = Array.isArray(item.photoUrls)
+        ? item.photoUrls
+        : item.photoUrl
+        ? [item.photoUrl]
+        : [];
+      const photosHtml = photoUrls.length
+        ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${photoUrls
+            .map((url) =>
+              url
+                ? `<img src="${escapeHtml(url)}" alt="" style="width:36px;height:36px;border-radius:8px;object-fit:cover;" />`
+                : `<span style="width:36px;height:36px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;">❔</span>`
+            )
+            .join("")}</div>`
+        : `<div style="display:flex;gap:6px;margin-top:6px;"><span style="width:36px;height:36px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;">🧺</span></div>`;
+      return `
+      <div class="item-row" style="align-items:flex-start;">
+        <div>
+          <span class="item-name">${escapeHtml(itemDisplayName(item))} ×${item.quantity}</span>
+          ${item.ironRequested ? '<span class="item-iron-badge">Add ironing</span>' : ""}
+          ${photosHtml}
         </div>
         <div>${formatNumber(lineTotal(item))} EGP</div>
-      </div>`
-    )
+      </div>`;
+    })
     .join("");
 
   modalBody.innerHTML = `
@@ -414,12 +423,14 @@ function openOrderModal(order) {
       <div class="info-line"><span class="icon">📅</span><span>${escapeHtml(formatPickup(pickup))}</span></div>
       ${pickup.notes ? `<div class="info-line"><span class="icon">📝</span><span>${escapeHtml(pickup.notes)}</span></div>` : ""}
       ${order.userEmail ? `<div class="info-line"><span class="icon">✉️</span><span>${escapeHtml(order.userEmail)}</span></div>` : ""}
+      <div class="info-line"><span class="icon">${order.isExpress ? "⚡" : "🕑"}</span><span>${order.isExpress ? "Express — arrives within 12 hours" : "Standard — arrives within 24 hours"}</span></div>
     </div>
 
     <div class="modal-section">
       <p class="modal-section-title">Pricing</p>
       <div class="price-row"><span>Subtotal</span><span>${formatNumber(order.subtotal)} EGP</span></div>
       <div class="price-row"><span>Delivery Fee</span><span>${formatNumber(order.deliveryFee)} EGP</span></div>
+      ${order.isExpress ? `<div class="price-row"><span>Express Fee</span><span>${formatNumber(order.expressFee)} EGP</span></div>` : ""}
       <div class="price-row total"><span>Total</span><span>${formatNumber(order.total)} EGP</span></div>
     </div>
 
@@ -648,6 +659,7 @@ function subscribeSettings() {
       settingsForm.classList.remove("hidden");
       const data = snapshot.exists() ? snapshot.data() : {};
       settingsDeliveryFeeInput.value = data.deliveryFee ?? "";
+      settingsExpressFeeInput.value = data.expressFee ?? "";
       renderTimeSlotRows(Array.isArray(data.timeSlots) ? data.timeSlots : []);
     },
     (error) => {
@@ -697,11 +709,15 @@ settingsForm.addEventListener("submit", async (e) => {
     if (Number.isNaN(deliveryFee) || deliveryFee < 0) {
       throw new Error("Enter a valid delivery fee.");
     }
+    const expressFee = Number(settingsExpressFeeInput.value);
+    if (Number.isNaN(expressFee) || expressFee < 0) {
+      throw new Error("Enter a valid express delivery surcharge.");
+    }
     const timeSlots = Array.from(timeSlotsList.querySelectorAll("input[type='text']"))
       .map((input) => input.value.trim())
       .filter((v) => v.length > 0);
 
-    await setDoc(doc(db, "settings", "app"), { deliveryFee, timeSlots });
+    await setDoc(doc(db, "settings", "app"), { deliveryFee, expressFee, timeSlots });
     settingsFormSuccess.classList.remove("hidden");
   } catch (error) {
     settingsFormError.textContent = error.message;

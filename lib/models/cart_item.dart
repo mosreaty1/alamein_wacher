@@ -6,14 +6,20 @@ class CartItem {
   final CatalogItem item;
   final int quantity;
   final bool ironRequested;
-  final XFile? photo;
+
+  /// One required photo per selected unit — always kept the same length as
+  /// [quantity] by [copyWith] whenever quantity changes.
+  final List<XFile?> photos;
 
   const CartItem({
     required this.item,
     this.quantity = 0,
     this.ironRequested = false,
-    this.photo,
+    this.photos = const [],
   });
+
+  bool get photosComplete =>
+      photos.length == quantity && photos.every((p) => p != null);
 
   double get lineTotal {
     final washTotal = item.washPrice * quantity;
@@ -24,14 +30,21 @@ class CartItem {
   CartItem copyWith({
     int? quantity,
     bool? ironRequested,
-    XFile? photo,
-    bool clearPhoto = false,
+    List<XFile?>? photos,
   }) {
+    final newQuantity = quantity ?? this.quantity;
+    var newPhotos = photos ?? this.photos;
+    if (newPhotos.length != newQuantity) {
+      newPhotos = List<XFile?>.generate(
+        newQuantity,
+        (i) => i < newPhotos.length ? newPhotos[i] : null,
+      );
+    }
     return CartItem(
       item: item,
-      quantity: quantity ?? this.quantity,
+      quantity: newQuantity,
       ironRequested: ironRequested ?? this.ironRequested,
-      photo: clearPhoto ? null : (photo ?? this.photo),
+      photos: newPhotos,
     );
   }
 }

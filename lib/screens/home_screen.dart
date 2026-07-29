@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/catalog_item.dart';
 import '../providers/cart_provider.dart';
+import '../providers/catalog_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/how_it_works_step.dart';
 import 'select_items_screen.dart';
@@ -17,9 +19,20 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  void _openCategory(BuildContext context, CatalogItem item) {
+    final cart = context.read<CartProvider>();
+    if ((cart.items[item.id]?.quantity ?? 0) == 0) {
+      cart.setQuantity(item.id, 1);
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const SelectItemsScreen()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final catalog = context.watch<CatalogProvider>();
 
     return SafeArea(
       child: ListView(
@@ -88,6 +101,33 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
+          if (catalog.items.isNotEmpty) ...[
+            const SizedBox(height: 26),
+            Text(
+              l10n.homeCategoriesTitle,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: Colors.black,
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 132,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: catalog.items.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                  final item = catalog.items[index];
+                  return _CategoryCard(
+                    item: item,
+                    onTap: () => _openCategory(context, item),
+                  );
+                },
+              ),
+            ),
+          ],
           const SizedBox(height: 26),
           Text(
             l10n.homeHowItWorks,
@@ -126,6 +166,74 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _CategoryCard extends StatelessWidget {
+  final CatalogItem item;
+  final VoidCallback onTap;
+
+  const _CategoryCard({required this.item, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final imageUrl = item.imageUrl;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: 104,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.grey.shade200),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                width: double.infinity,
+                height: 60,
+                color: AppTheme.purpleSoft,
+                child: imageUrl == null || imageUrl.isEmpty
+                    ? const Icon(Icons.local_laundry_service,
+                        color: AppTheme.purple)
+                    : Image.network(
+                        imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stack) => const Icon(
+                          Icons.local_laundry_service,
+                          color: AppTheme.purple,
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              item.localizedName(languageCode),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: Colors.black,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${item.washPrice.toStringAsFixed(0)} ${l10n.currency}',
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
+            ),
+          ],
+        ),
       ),
     );
   }

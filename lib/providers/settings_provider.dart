@@ -21,6 +21,7 @@ class SettingsProvider extends ChangeNotifier {
   AppSettings? get settings => _settings;
   bool get loading => _loading;
   double get deliveryFee => _settings?.deliveryFee ?? 0;
+  double get expressFee => _settings?.expressFee ?? 0;
   List<String> get timeSlots => _settings?.timeSlots ?? const [];
 
   Future<void> initialize() async {

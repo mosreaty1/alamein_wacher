@@ -6,21 +6,31 @@ import '../models/catalog_item.dart';
 
 class CartProvider extends ChangeNotifier {
   double _deliveryFee = 0;
+  double _expressFee = 0;
+  bool _isExpress = false;
 
   Map<String, CartItem> _items = {};
 
   Map<String, CartItem> get items => _items;
   double get deliveryFee => _deliveryFee;
+  double get expressFee => _expressFee;
+  bool get isExpress => _isExpress;
 
   List<CartItem> get selectedLines =>
       _items.values.where((c) => c.quantity > 0).toList();
 
   int get totalPieces => _items.values.fold(0, (sum, c) => sum + c.quantity);
 
+  bool get allPhotosComplete =>
+      selectedLines.every((line) => line.photosComplete);
+
   double get subtotal =>
       _items.values.fold(0.0, (sum, c) => sum + c.lineTotal);
 
-  double get total => selectedLines.isEmpty ? 0 : subtotal + _deliveryFee;
+  double get total {
+    if (selectedLines.isEmpty) return 0;
+    return subtotal + _deliveryFee + (_isExpress ? _expressFee : 0);
+  }
 
   /// Keeps the cart in sync with the live catalog: adds newly published
   /// items, drops ones that were removed, and refreshes price/name changes
@@ -33,7 +43,7 @@ class CartProvider extends ChangeNotifier {
         item: catalogItem,
         quantity: existing?.quantity ?? 0,
         ironRequested: existing?.ironRequested ?? false,
-        photo: existing?.photo,
+        photos: existing?.photos ?? const [],
       );
     }
     _items = updated;
@@ -47,6 +57,20 @@ class CartProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Keeps the express-delivery surcharge in sync with the admin-managed
+  /// app settings.
+  void syncExpressFee(double fee) {
+    if (_expressFee == fee) return;
+    _expressFee = fee;
+    notifyListeners();
+  }
+
+  void setExpress(bool value) {
+    if (_isExpress == value) return;
+    _isExpress = value;
+    notifyListeners();
+  }
+
   void setQuantity(String itemId, int quantity) {
     final current = _items[itemId];
     if (current == null) return;
@@ -54,7 +78,6 @@ class CartProvider extends ChangeNotifier {
     _items[itemId] = current.copyWith(
       quantity: q,
       ironRequested: q == 0 ? false : current.ironRequested,
-      clearPhoto: q == 0,
     );
     notifyListeners();
   }
@@ -78,15 +101,19 @@ class CartProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setPhoto(String itemId, XFile? photo) {
+  void setPhotoAt(String itemId, int index, XFile? photo) {
     final current = _items[itemId];
-    if (current == null) return;
-    _items[itemId] =
-        current.copyWith(photo: photo, clearPhoto: photo == null);
+    if (current == null || index < 0 || index >= current.photos.length) {
+      return;
+    }
+    final updatedPhotos = List<XFile?>.of(current.photos);
+    updatedPhotos[index] = photo;
+    _items[itemId] = current.copyWith(photos: updatedPhotos);
     notifyListeners();
   }
 
   void clear() {
+    _isExpress = false;
     for (final id in _items.keys.toList()) {
       _items[id] = CartItem(item: _items[id]!.item);
     }

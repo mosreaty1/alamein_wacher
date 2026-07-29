@@ -58,7 +58,10 @@ class OrderDetailsScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Row(
                       children: [
-                        _PhotoThumb(url: line.photoUrl),
+                        _PhotoThumb(
+                            url: line.photoUrls.isNotEmpty
+                                ? line.photoUrls.first
+                                : null),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -128,6 +131,8 @@ class OrderDetailsScreen extends StatelessWidget {
                 children: [
                   _PriceRow(l10n.subtotal, order.subtotal, l10n.currency),
                   _PriceRow(l10n.deliveryFee, order.deliveryFee, l10n.currency),
+                  if (order.isExpress)
+                    _PriceRow(l10n.expressFee, order.expressFee, l10n.currency),
                   const Divider(height: 22),
                   _PriceRow(l10n.total, order.total, l10n.currency, bold: true),
                 ],

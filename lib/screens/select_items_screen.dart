@@ -12,7 +12,8 @@ import 'pickup_details_screen.dart';
 class SelectItemsScreen extends StatelessWidget {
   const SelectItemsScreen({super.key});
 
-  Future<void> _pickPhoto(BuildContext context, String itemId, bool hasPhoto) async {
+  Future<void> _pickPhoto(
+      BuildContext context, String itemId, int index, bool hasPhoto) async {
     final l10n = AppLocalizations.of(context);
     final source = await showModalBottomSheet<_PhotoAction>(
       context: context,
@@ -54,7 +55,7 @@ class SelectItemsScreen extends StatelessWidget {
     final cart = context.read<CartProvider>();
 
     if (source == _PhotoAction.remove) {
-      cart.setPhoto(itemId, null);
+      cart.setPhotoAt(itemId, index, null);
       return;
     }
 
@@ -64,7 +65,7 @@ class SelectItemsScreen extends StatelessWidget {
       imageQuality: 85,
     );
     if (picked != null) {
-      cart.setPhoto(itemId, picked);
+      cart.setPhotoAt(itemId, index, picked);
     }
   }
 
@@ -109,8 +110,11 @@ class SelectItemsScreen extends StatelessWidget {
                                 context.read<CartProvider>().setQuantity(itemId, q),
                             onIronChanged: (v) =>
                                 context.read<CartProvider>().toggleIron(itemId, v),
-                            onPhotoTap: () =>
-                                _pickPhoto(context, itemId, cartItem.photo != null),
+                            onPhotoTap: (index) => _pickPhoto(
+                                context,
+                                itemId,
+                                index,
+                                cartItem.photos[index] != null),
                           );
                         },
                       ),
@@ -167,6 +171,7 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasItems = cart.selectedLines.isNotEmpty;
+    final canContinue = hasItems && cart.allPhotosComplete;
     return SafeArea(
       top: false,
       child: Container(
@@ -200,7 +205,7 @@ class _BottomBar extends StatelessWidget {
               ),
             ),
             ElevatedButton(
-              onPressed: hasItems
+              onPressed: canContinue
                   ? () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -211,16 +216,19 @@ class _BottomBar extends StatelessWidget {
                   : () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(l10n.noItemsSelectedError),
+                          content: Text(!hasItems
+                              ? l10n.noItemsSelectedError
+                              : l10n.photosRequiredError),
                           backgroundColor: AppTheme.primaryDark,
                         ),
                       );
                     },
               style: ElevatedButton.styleFrom(
-                backgroundColor: hasItems
+                backgroundColor: canContinue
                     ? AppTheme.primary
                     : Colors.grey.shade300,
-                foregroundColor: hasItems ? Colors.white : Colors.grey.shade600,
+                foregroundColor:
+                    canContinue ? Colors.white : Colors.grey.shade600,
                 padding: const EdgeInsets.symmetric(
                     horizontal: 28, vertical: 16),
               ),

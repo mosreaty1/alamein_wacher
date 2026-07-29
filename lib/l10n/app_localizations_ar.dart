@@ -36,6 +36,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeStartOrder => 'ابدأ طلب جديد';
 
   @override
+  String get homeCategoriesTitle => 'تصفح الأصناف';
+
+  @override
   String get homeHowItWorks => 'كيف تعمل الخدمة';
 
   @override
@@ -75,10 +78,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get perItem => '/ للقطعة';
 
   @override
-  String get addItemPhoto => 'أضف صورة لهذا الصنف (اختياري)';
+  String photosRequiredLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صورة مطلوبة',
+      many: '$count صورة مطلوبة',
+      few: '$count صور مطلوبة',
+      two: 'صورتان مطلوبتان',
+      one: 'صورة واحدة مطلوبة',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get changeItemPhoto => 'تغيير الصورة';
+  String get photosRequiredError => 'أضف صورة لكل قطعة للمتابعة';
 
   @override
   String get photoSourceTitle => 'إضافة صورة';
@@ -182,6 +196,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deliveryFee => 'رسوم التوصيل';
 
   @override
+  String get expressFee => 'رسوم التوصيل السريع';
+
+  @override
   String get total => 'الإجمالي';
 
   @override
@@ -191,11 +208,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currency => 'جنيه';
 
   @override
+  String get deliveryOptionsTitle => 'سرعة التوصيل';
+
+  @override
+  String get deliveryStandardTitle => 'عادي';
+
+  @override
+  String get deliveryStandardDesc => 'يصل خلال 24 ساعة';
+
+  @override
+  String get deliveryExpressTitle => 'سريع';
+
+  @override
+  String get deliveryExpressDesc => 'يصل خلال 12 ساعة';
+
+  @override
   String get orderConfirmedTitle => 'تم إنشاء طلبك!';
 
   @override
   String get orderConfirmedMessage =>
       'شكرًا لك! سنقوم باستلام ملابسك في الموعد المحدد.';
+
+  @override
+  String get orderEtaStandard => 'يصل خلال 24 ساعة';
+
+  @override
+  String get orderEtaExpress => 'توصيل سريع: يصل خلال 12 ساعة';
 
   @override
   String get orderNumber => 'رقم الطلب';

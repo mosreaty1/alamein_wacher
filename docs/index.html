@@ -170,6 +170,15 @@
         </div>
 
         <div class="settings-card">
+          <p class="modal-section-title">Express Delivery</p>
+          <p class="section-subtitle" style="margin:-4px 0 10px">Standard orders arrive in 24 hours. Customers can pay extra at checkout for 12-hour express delivery — set the surcharge here.</p>
+          <div class="form-row" style="max-width:220px">
+            <label for="settings-express-fee">Express surcharge (EGP)</label>
+            <input type="number" id="settings-express-fee" min="0" step="1" required />
+          </div>
+        </div>
+
+        <div class="settings-card">
           <p class="modal-section-title">Pickup Time Slots</p>
           <div id="time-slots-list" class="time-slots-list"></div>
           <button type="button" id="add-time-slot-btn" class="btn btn-secondary btn-sm">+ Add time slot</button>

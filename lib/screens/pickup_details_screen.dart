@@ -33,6 +33,8 @@ class _PickupDetailsScreenState extends State<PickupDetailsScreen> {
     if (profile != null) {
       _nameController.text = profile.fullName;
       _phoneController.text = profile.phone;
+      _addressController.text = profile.address;
+      _cityController.text = profile.city;
     }
   }
 
