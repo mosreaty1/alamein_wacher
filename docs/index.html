@@ -60,7 +60,12 @@
       </div>
     </header>
 
-    <main class="content">
+    <nav class="tabbar">
+      <button class="tab-btn active" id="tab-btn-orders" data-tab="orders">Orders</button>
+      <button class="tab-btn" id="tab-btn-catalog" data-tab="catalog">Catalog</button>
+    </nav>
+
+    <main class="content" id="tab-orders">
       <div class="stats-grid" id="stats-grid">
         <div class="stat-card">
           <span class="stat-label">Total Orders</span>
@@ -124,6 +129,24 @@
         <p id="orders-loading" class="empty-state">Loading orders…</p>
       </div>
     </main>
+
+    <main class="content hidden" id="tab-catalog">
+      <div class="toolbar">
+        <div>
+          <h2 class="section-title">Catalog</h2>
+          <p class="section-subtitle">Items, prices, and photos shown in the app.</p>
+        </div>
+        <span style="margin-inline-start:auto"></span>
+        <button id="add-item-btn" class="btn btn-primary btn-sm">+ Add Item</button>
+      </div>
+
+      <div class="catalog-grid" id="catalog-grid"></div>
+      <p id="catalog-loading" class="empty-state">Loading catalog…</p>
+      <div id="catalog-empty" class="empty-state hidden">
+        <p>No catalog items yet.</p>
+        <button id="seed-catalog-btn" class="btn btn-secondary btn-sm">Seed default catalog (11 items)</button>
+      </div>
+    </main>
   </section>
 
   <!-- Order detail modal -->
@@ -135,6 +158,61 @@
       </div>
       <div class="modal-body" id="modal-body">
         <!-- filled by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / edit catalog item modal -->
+  <div id="item-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="item-modal-title">Add Item</h2>
+        <button id="item-modal-close-btn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="item-form">
+          <div class="form-row">
+            <label for="item-image-input">Photo</label>
+            <div class="image-picker">
+              <img id="item-image-preview" class="image-preview hidden" alt="" />
+              <div id="item-image-placeholder" class="image-placeholder">🧺</div>
+              <input type="file" id="item-image-input" accept="image/*" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="item-name-en">Name (English)</label>
+            <input type="text" id="item-name-en" required />
+          </div>
+          <div class="form-row">
+            <label for="item-name-ar">Name (Arabic)</label>
+            <input type="text" id="item-name-ar" dir="rtl" />
+          </div>
+          <div class="form-row form-row-split">
+            <div>
+              <label for="item-wash-price">Wash price (EGP)</label>
+              <input type="number" id="item-wash-price" min="0" step="1" required />
+            </div>
+            <div>
+              <label for="item-iron-price">Iron price (EGP)</label>
+              <input type="number" id="item-iron-price" min="0" step="1" required />
+            </div>
+          </div>
+          <div class="form-row form-row-split">
+            <div>
+              <label for="item-sort-order">Sort order</label>
+              <input type="number" id="item-sort-order" step="1" value="0" />
+            </div>
+            <div class="checkbox-row">
+              <label><input type="checkbox" id="item-active" checked /> Active (visible in app)</label>
+            </div>
+          </div>
+          <p id="item-form-error" class="error-text hidden"></p>
+          <div class="modal-footer-actions">
+            <button type="button" class="danger-link hidden" id="item-delete-btn">Delete item</button>
+            <span style="margin-inline-start:auto"></span>
+            <button type="submit" class="btn btn-primary btn-sm" id="item-save-btn">Save</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>

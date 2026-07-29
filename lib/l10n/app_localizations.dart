@@ -152,60 +152,6 @@ abstract class AppLocalizations {
   /// **'Start New Order'**
   String get homeStartOrder;
 
-  /// No description provided for @homeOurServices.
-  ///
-  /// In en, this message translates to:
-  /// **'Our Services'**
-  String get homeOurServices;
-
-  /// No description provided for @serviceWashTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Washing'**
-  String get serviceWashTitle;
-
-  /// No description provided for @serviceWashDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Deep cleaning for all fabric types'**
-  String get serviceWashDesc;
-
-  /// No description provided for @serviceIronTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Ironing'**
-  String get serviceIronTitle;
-
-  /// No description provided for @serviceIronDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Crisp, wrinkle-free finish'**
-  String get serviceIronDesc;
-
-  /// No description provided for @serviceWashIronTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Wash & Iron'**
-  String get serviceWashIronTitle;
-
-  /// No description provided for @serviceWashIronDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete care in one order'**
-  String get serviceWashIronDesc;
-
-  /// No description provided for @serviceDeliveryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pickup & Delivery'**
-  String get serviceDeliveryTitle;
-
-  /// No description provided for @serviceDeliveryDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'We come to you, both ways'**
-  String get serviceDeliveryDesc;
-
   /// No description provided for @homeHowItWorks.
   ///
   /// In en, this message translates to:
@@ -260,72 +206,6 @@ abstract class AppLocalizations {
   /// **'Choose items, quantities, and ironing'**
   String get selectItemsSubtitle;
 
-  /// No description provided for @itemShirt.
-  ///
-  /// In en, this message translates to:
-  /// **'Shirt'**
-  String get itemShirt;
-
-  /// No description provided for @itemTShirt.
-  ///
-  /// In en, this message translates to:
-  /// **'T-Shirt'**
-  String get itemTShirt;
-
-  /// No description provided for @itemPants.
-  ///
-  /// In en, this message translates to:
-  /// **'Pants / Trousers'**
-  String get itemPants;
-
-  /// No description provided for @itemDress.
-  ///
-  /// In en, this message translates to:
-  /// **'Dress'**
-  String get itemDress;
-
-  /// No description provided for @itemThobeAbaya.
-  ///
-  /// In en, this message translates to:
-  /// **'Thobe / Abaya'**
-  String get itemThobeAbaya;
-
-  /// No description provided for @itemJacket.
-  ///
-  /// In en, this message translates to:
-  /// **'Jacket / Coat'**
-  String get itemJacket;
-
-  /// No description provided for @itemBedsheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Bedsheet'**
-  String get itemBedsheet;
-
-  /// No description provided for @itemTowel.
-  ///
-  /// In en, this message translates to:
-  /// **'Towel'**
-  String get itemTowel;
-
-  /// No description provided for @itemSuit.
-  ///
-  /// In en, this message translates to:
-  /// **'Suit (2-piece)'**
-  String get itemSuit;
-
-  /// No description provided for @itemBlanket.
-  ///
-  /// In en, this message translates to:
-  /// **'Blanket'**
-  String get itemBlanket;
-
-  /// No description provided for @itemOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Other Item'**
-  String get itemOther;
-
   /// No description provided for @addIroning.
   ///
   /// In en, this message translates to:
@@ -349,6 +229,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'/ item'**
   String get perItem;
+
+  /// No description provided for @addItemPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo of this item (optional)'**
+  String get addItemPhoto;
+
+  /// No description provided for @changeItemPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get changeItemPhoto;
+
+  /// No description provided for @photoSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get photoSourceTitle;
+
+  /// No description provided for @photoSourceCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get photoSourceCamera;
+
+  /// No description provided for @photoSourceGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get photoSourceGallery;
+
+  /// No description provided for @photoSourceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get photoSourceRemove;
 
   /// No description provided for @itemsSelected.
   ///

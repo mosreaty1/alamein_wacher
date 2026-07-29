@@ -33,5 +33,14 @@ service cloud.firestore {
         request.resource.data.userId == request.auth.uid;
       allow read, update, delete: if isAdmin();
     }
+
+    // The clothing catalog (items, prices, photos) is managed entirely from
+    // the admin dashboard. Any signed-in customer can read it (needed to
+    // show items/prices in the app); only admins can add, edit, or remove
+    // items.
+    match /catalog_items/{itemId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
   }
 }

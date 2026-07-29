@@ -36,33 +36,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeStartOrder => 'Start New Order';
 
   @override
-  String get homeOurServices => 'Our Services';
-
-  @override
-  String get serviceWashTitle => 'Washing';
-
-  @override
-  String get serviceWashDesc => 'Deep cleaning for all fabric types';
-
-  @override
-  String get serviceIronTitle => 'Ironing';
-
-  @override
-  String get serviceIronDesc => 'Crisp, wrinkle-free finish';
-
-  @override
-  String get serviceWashIronTitle => 'Wash & Iron';
-
-  @override
-  String get serviceWashIronDesc => 'Complete care in one order';
-
-  @override
-  String get serviceDeliveryTitle => 'Pickup & Delivery';
-
-  @override
-  String get serviceDeliveryDesc => 'We come to you, both ways';
-
-  @override
   String get homeHowItWorks => 'How It Works';
 
   @override
@@ -90,39 +63,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectItemsSubtitle => 'Choose items, quantities, and ironing';
 
   @override
-  String get itemShirt => 'Shirt';
-
-  @override
-  String get itemTShirt => 'T-Shirt';
-
-  @override
-  String get itemPants => 'Pants / Trousers';
-
-  @override
-  String get itemDress => 'Dress';
-
-  @override
-  String get itemThobeAbaya => 'Thobe / Abaya';
-
-  @override
-  String get itemJacket => 'Jacket / Coat';
-
-  @override
-  String get itemBedsheet => 'Bedsheet';
-
-  @override
-  String get itemTowel => 'Towel';
-
-  @override
-  String get itemSuit => 'Suit (2-piece)';
-
-  @override
-  String get itemBlanket => 'Blanket';
-
-  @override
-  String get itemOther => 'Other Item';
-
-  @override
   String get addIroning => 'Add ironing';
 
   @override
@@ -133,6 +73,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get perItem => '/ item';
+
+  @override
+  String get addItemPhoto => 'Add a photo of this item (optional)';
+
+  @override
+  String get changeItemPhoto => 'Change photo';
+
+  @override
+  String get photoSourceTitle => 'Add a photo';
+
+  @override
+  String get photoSourceCamera => 'Take a photo';
+
+  @override
+  String get photoSourceGallery => 'Choose from gallery';
+
+  @override
+  String get photoSourceRemove => 'Remove photo';
 
   @override
   String itemsSelected(num count) {

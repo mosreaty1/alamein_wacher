@@ -1,9 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
-import '../l10n/localization_helpers.dart';
 import '../models/pickup_details.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
@@ -11,19 +13,28 @@ import '../providers/orders_provider.dart';
 import '../theme/app_theme.dart';
 import 'confirmation_screen.dart';
 
-class OrderSummaryScreen extends StatelessWidget {
+class OrderSummaryScreen extends StatefulWidget {
   final PickupDetails pickupDetails;
 
   const OrderSummaryScreen({super.key, required this.pickupDetails});
+
+  @override
+  State<OrderSummaryScreen> createState() => _OrderSummaryScreenState();
+}
+
+class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
+  bool _placing = false;
 
   Future<void> _placeOrder(BuildContext context) async {
     final cart = context.read<CartProvider>();
     final ordersProvider = context.read<OrdersProvider>();
     final user = context.read<AuthProvider>().user;
 
+    setState(() => _placing = true);
+
     final order = await ordersProvider.placeOrder(
       cartLines: cart.selectedLines,
-      pickupDetails: pickupDetails,
+      pickupDetails: widget.pickupDetails,
       subtotal: cart.subtotal,
       deliveryFee: CartProvider.deliveryFee,
       total: cart.total,
@@ -44,7 +55,9 @@ class OrderSummaryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cart = context.watch<CartProvider>();
-    final dateStr = DateFormat.yMMMd(l10n.localeName).format(pickupDetails.date);
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final dateStr =
+        DateFormat.yMMMd(l10n.localeName).format(widget.pickupDetails.date);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.orderSummaryTitle)),
@@ -68,14 +81,17 @@ class OrderSummaryScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Row(
                       children: [
-                        Icon(line.item.icon, color: AppTheme.primary, size: 20),
+                        _LineThumb(
+                          imageUrl: line.item.imageUrl,
+                          photo: line.photo,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '${line.item.type.label(l10n)}  ×${line.quantity}',
+                                '${line.item.localizedName(languageCode)}  ×${line.quantity}',
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w600, fontSize: 13.5),
                               ),
@@ -115,17 +131,17 @@ class OrderSummaryScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _InfoRow(icon: Icons.person_outline, text: pickupDetails.fullName),
-                  _InfoRow(icon: Icons.phone_outlined, text: pickupDetails.phone),
+                  _InfoRow(icon: Icons.person_outline, text: widget.pickupDetails.fullName),
+                  _InfoRow(icon: Icons.phone_outlined, text: widget.pickupDetails.phone),
                   _InfoRow(
                       icon: Icons.location_on_outlined,
-                      text: '${pickupDetails.address}, ${pickupDetails.city}'),
+                      text: '${widget.pickupDetails.address}, ${widget.pickupDetails.city}'),
                   _InfoRow(
                       icon: Icons.calendar_today_outlined,
-                      text: '$dateStr  •  ${pickupDetails.timeSlot}'),
-                  if (pickupDetails.notes.isNotEmpty)
+                      text: '$dateStr  •  ${widget.pickupDetails.timeSlot}'),
+                  if (widget.pickupDetails.notes.isNotEmpty)
                     _InfoRow(
-                        icon: Icons.notes_outlined, text: pickupDetails.notes),
+                        icon: Icons.notes_outlined, text: widget.pickupDetails.notes),
                 ],
               ),
             ),
@@ -158,14 +174,67 @@ class OrderSummaryScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             ElevatedButton(
-              onPressed: () => _placeOrder(context),
-              child: Text(l10n.placeOrder),
+              onPressed: _placing ? null : () => _placeOrder(context),
+              child: _placing
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation(Colors.white),
+                      ),
+                    )
+                  : Text(l10n.placeOrder),
             ),
             const SizedBox(height: 12),
           ],
         ),
       ),
     );
+  }
+}
+
+class _LineThumb extends StatelessWidget {
+  final String? imageUrl;
+  final XFile? photo;
+
+  const _LineThumb({required this.imageUrl, required this.photo});
+
+  @override
+  Widget build(BuildContext context) {
+    final localPhoto = photo;
+    if (localPhoto != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: SizedBox(
+          width: 28,
+          height: 28,
+          child: FutureBuilder<Uint8List>(
+            future: localPhoto.readAsBytes(),
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) {
+                return Container(color: Colors.grey.shade100);
+              }
+              return Image.memory(snapshot.data!, fit: BoxFit.cover);
+            },
+          ),
+        ),
+      );
+    }
+    if (imageUrl != null && imageUrl!.isNotEmpty) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.network(
+          imageUrl!,
+          width: 28,
+          height: 28,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stack) =>
+              const Icon(Icons.local_laundry_service, color: AppTheme.primary, size: 20),
+        ),
+      );
+    }
+    return const Icon(Icons.local_laundry_service, color: AppTheme.primary, size: 20);
   }
 }
 

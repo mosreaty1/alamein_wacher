@@ -1,41 +1,52 @@
-import 'cloth_item.dart';
 import 'pickup_details.dart';
 
 enum OrderStatus { pending, inProgress, ready, delivered }
 
 class OrderLineItem {
-  final ClothItemType type;
+  final String itemId;
+  final String nameEn;
+  final String nameAr;
   final int quantity;
   final bool ironRequested;
   final double washPrice;
   final double ironPrice;
+  final String? photoUrl;
 
   const OrderLineItem({
-    required this.type,
+    required this.itemId,
+    required this.nameEn,
+    required this.nameAr,
     required this.quantity,
     required this.ironRequested,
     required this.washPrice,
     required this.ironPrice,
+    this.photoUrl,
   });
 
   double get lineTotal =>
       (washPrice * quantity) + (ironRequested ? ironPrice * quantity : 0);
 
   Map<String, dynamic> toJson() => {
-        'type': type.name,
+        'itemId': itemId,
+        'nameEn': nameEn,
+        'nameAr': nameAr,
         'quantity': quantity,
         'ironRequested': ironRequested,
         'washPrice': washPrice,
         'ironPrice': ironPrice,
+        'photoUrl': photoUrl,
       };
 
   factory OrderLineItem.fromJson(Map<String, dynamic> json) {
     return OrderLineItem(
-      type: ClothItemType.values.byName(json['type'] as String),
+      itemId: json['itemId'] as String? ?? json['type'] as String? ?? '',
+      nameEn: json['nameEn'] as String? ?? '',
+      nameAr: json['nameAr'] as String? ?? '',
       quantity: json['quantity'] as int,
       ironRequested: json['ironRequested'] as bool,
       washPrice: (json['washPrice'] as num).toDouble(),
       ironPrice: (json['ironPrice'] as num).toDouble(),
+      photoUrl: json['photoUrl'] as String?,
     );
   }
 }

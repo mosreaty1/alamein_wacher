@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
@@ -40,17 +42,27 @@ class OrdersProvider extends ChangeNotifier {
     required String userId,
     required String userEmail,
   }) async {
+    final orderId = _uuid.v4().substring(0, 8).toUpperCase();
+
+    final items = <OrderLineItem>[];
+    for (final line in cartLines) {
+      final photoUrl =
+          await _uploadPhoto(line.photo, userId, orderId, line.item.id);
+      items.add(OrderLineItem(
+        itemId: line.item.id,
+        nameEn: line.item.nameEn,
+        nameAr: line.item.nameAr,
+        quantity: line.quantity,
+        ironRequested: line.ironRequested,
+        washPrice: line.item.washPrice,
+        ironPrice: line.item.ironPrice,
+        photoUrl: photoUrl,
+      ));
+    }
+
     final order = LaundryOrder(
-      id: _uuid.v4().substring(0, 8).toUpperCase(),
-      items: cartLines
-          .map((c) => OrderLineItem(
-                type: c.item.type,
-                quantity: c.quantity,
-                ironRequested: c.ironRequested,
-                washPrice: c.item.washPrice,
-                ironPrice: c.item.ironPrice,
-              ))
-          .toList(),
+      id: orderId,
+      items: items,
       pickupDetails: pickupDetails,
       subtotal: subtotal,
       deliveryFee: deliveryFee,
@@ -72,6 +84,30 @@ class OrdersProvider extends ChangeNotifier {
       _prefsKey,
       _orders.map((o) => jsonEncode(o.toJson())).toList(),
     );
+  }
+
+  /// Best-effort upload: if it fails (no network, etc.) the order still
+  /// goes through without a photo rather than blocking checkout.
+  Future<String?> _uploadPhoto(
+    XFile? photo,
+    String userId,
+    String orderId,
+    String itemId,
+  ) async {
+    if (photo == null) return null;
+    try {
+      final bytes = await photo.readAsBytes();
+      final ref = FirebaseStorage.instance
+          .ref('order_photos/$userId/$orderId/$itemId.jpg');
+      await ref.putData(
+        bytes,
+        SettableMetadata(contentType: photo.mimeType ?? 'image/jpeg'),
+      );
+      return await ref.getDownloadURL();
+    } catch (error) {
+      debugPrint('Failed to upload photo for $itemId: $error');
+      return null;
+    }
   }
 
   /// Best-effort push to Firestore so the admin dashboard can see the order.

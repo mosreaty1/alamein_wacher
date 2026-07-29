@@ -7,6 +7,7 @@ import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
+import 'providers/catalog_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/orders_provider.dart';
 import 'screens/auth_gate.dart';
@@ -57,7 +58,14 @@ class AlameinLaundryApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider<LocaleProvider>.value(value: localeProvider),
         ChangeNotifierProvider<OrdersProvider>.value(value: ordersProvider),
-        ChangeNotifierProvider<CartProvider>(create: (_) => CartProvider()),
+        ChangeNotifierProvider<CatalogProvider>(
+          create: (_) => CatalogProvider()..initialize(),
+        ),
+        ChangeNotifierProxyProvider<CatalogProvider, CartProvider>(
+          create: (_) => CartProvider(),
+          update: (_, catalog, cart) =>
+              (cart ?? CartProvider())..syncCatalog(catalog.items),
+        ),
         ChangeNotifierProvider<AuthProvider>(
           create: (_) => AuthProvider()..initialize(),
         ),

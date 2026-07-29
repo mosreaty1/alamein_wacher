@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/app_localizations.dart';
-import '../l10n/localization_helpers.dart';
 import '../models/order.dart';
 import '../theme/app_theme.dart';
 import '../widgets/order_status_chip.dart';
@@ -15,6 +14,7 @@ class OrderDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final languageCode = Localizations.localeOf(context).languageCode;
     final dateStr =
         DateFormat.yMMMd(l10n.localeName).add_jm().format(order.createdAt);
     final pickupDateStr =
@@ -51,16 +51,21 @@ class OrderDetailsScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               child: Column(
                 children: order.items.map((line) {
+                  final name = languageCode == 'ar' && line.nameAr.isNotEmpty
+                      ? line.nameAr
+                      : (line.nameEn.isNotEmpty ? line.nameEn : line.itemId);
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Row(
                       children: [
+                        _PhotoThumb(url: line.photoUrl),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '${line.type.label(l10n)}  ×${line.quantity}',
+                                '$name  ×${line.quantity}',
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w600, fontSize: 13.5),
                               ),
@@ -130,6 +135,31 @@ class OrderDetailsScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _PhotoThumb extends StatelessWidget {
+  final String? url;
+
+  const _PhotoThumb({required this.url});
+
+  @override
+  Widget build(BuildContext context) {
+    if (url == null || url!.isEmpty) {
+      return const Icon(Icons.local_laundry_service,
+          color: AppTheme.primary, size: 20);
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Image.network(
+        url!,
+        width: 28,
+        height: 28,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stack) =>
+            const Icon(Icons.local_laundry_service, color: AppTheme.primary, size: 20),
       ),
     );
   }

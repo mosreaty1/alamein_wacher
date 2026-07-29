@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Paste this into Firebase Console → Storage → Rules → Publish.
+// (Firebase Storage must be enabled on the project first — Storage → Get started.)
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null &&
+        firestore.exists(/databases/(default)/documents/admins/$(request.auth.token.email));
+    }
+
+    // Catalog photos (uploaded from the admin dashboard's Catalog tab).
+    // Any signed-in customer can view them; only admins can upload/replace.
+    match /catalog/{fileName} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    // Per-item photos customers attach when placing an order. A customer
+    // can only upload into their own uid's folder; that photo is then
+    // visible to them and to admins (via the dashboard's order detail view).
+    match /order_photos/{userId}/{orderId}/{fileName} {
+      allow write: if request.auth != null && request.auth.uid == userId;
+      allow read: if request.auth != null &&
+        (request.auth.uid == userId || isAdmin());
+    }
+  }
+}

@@ -36,33 +36,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeStartOrder => 'ابدأ طلب جديد';
 
   @override
-  String get homeOurServices => 'خدماتنا';
-
-  @override
-  String get serviceWashTitle => 'غسيل';
-
-  @override
-  String get serviceWashDesc => 'تنظيف عميق لجميع أنواع الأقمشة';
-
-  @override
-  String get serviceIronTitle => 'كي';
-
-  @override
-  String get serviceIronDesc => 'مظهر أنيق وخالٍ من التجاعيد';
-
-  @override
-  String get serviceWashIronTitle => 'غسيل وكي';
-
-  @override
-  String get serviceWashIronDesc => 'عناية كاملة في طلب واحد';
-
-  @override
-  String get serviceDeliveryTitle => 'استلام وتوصيل';
-
-  @override
-  String get serviceDeliveryDesc => 'نأتي إليك ذهابًا وإيابًا';
-
-  @override
   String get homeHowItWorks => 'كيف تعمل الخدمة';
 
   @override
@@ -90,39 +63,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get selectItemsSubtitle => 'حدد الأصناف والكميات وخدمة الكي';
 
   @override
-  String get itemShirt => 'قميص';
-
-  @override
-  String get itemTShirt => 'تي شيرت';
-
-  @override
-  String get itemPants => 'بنطلون';
-
-  @override
-  String get itemDress => 'فستان';
-
-  @override
-  String get itemThobeAbaya => 'ثوب / عباية';
-
-  @override
-  String get itemJacket => 'جاكيت / معطف';
-
-  @override
-  String get itemBedsheet => 'ملاءة سرير';
-
-  @override
-  String get itemTowel => 'منشفة';
-
-  @override
-  String get itemSuit => 'بدلة (قطعتين)';
-
-  @override
-  String get itemBlanket => 'بطانية';
-
-  @override
-  String get itemOther => 'صنف آخر';
-
-  @override
   String get addIroning => 'إضافة كي';
 
   @override
@@ -133,6 +73,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get perItem => '/ للقطعة';
+
+  @override
+  String get addItemPhoto => 'أضف صورة لهذا الصنف (اختياري)';
+
+  @override
+  String get changeItemPhoto => 'تغيير الصورة';
+
+  @override
+  String get photoSourceTitle => 'إضافة صورة';
+
+  @override
+  String get photoSourceCamera => 'التقاط صورة';
+
+  @override
+  String get photoSourceGallery => 'اختيار من المعرض';
+
+  @override
+  String get photoSourceRemove => 'إزالة الصورة';
 
   @override
   String itemsSelected(num count) {

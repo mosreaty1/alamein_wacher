@@ -18,7 +18,9 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Start New Order'), findsOneWidget);
-    expect(find.text('Alamein Laundry'), findsOneWidget);
+    // Firebase isn't initialized in the widget test harness, so the app
+    // renders its sign-in gate rather than the home screen.
+    expect(find.text('Welcome to Alamein Laundry'), findsOneWidget);
+    expect(find.text('Sign in with Google'), findsOneWidget);
   });
 }

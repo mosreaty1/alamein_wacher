@@ -1,10 +1,17 @@
 # Alamein Laundry — Admin Dashboard
 
 A static (no build step) admin dashboard for the Alamein Laundry Firebase
-project (`wacher`). Shows live orders placed from the Flutter app,
-lets you filter/search them, update order status, and view/delete an
-order's full detail. Gated behind Google Sign-In, restricted to an
-email allowlist stored in Firestore.
+project (`wacher`). Two tabs:
+
+- **Orders** — live orders placed from the Flutter app: filter/search,
+  update status, view/delete an order's full detail (including any photo
+  the customer attached to each item).
+- **Catalog** — full control of what customers see in the app: add/edit/
+  delete clothing items, their wash/iron prices, and a photo for each,
+  or toggle one inactive without deleting it.
+
+Gated behind Google Sign-In, restricted to an email allowlist stored in
+Firestore.
 
 ## One-time setup (in the Firebase Console)
 
@@ -19,27 +26,39 @@ email allowlist stored in Firestore.
    its own fingerprint added (a real Play Store release would use one
    stable release-keystore fingerprint instead). See the APK build notes
    for the fingerprint of the currently-shipped `dist/` build.
-3. **Deploy the Firestore security rules** — Firestore Database → Rules →
+3. **Enable Storage** — Storage → Get started (default bucket is fine).
+   Needed for catalog photos and customer-uploaded item photos.
+4. **Deploy the Firestore security rules** — Firestore Database → Rules →
    paste the contents of [`firestore.rules`](./firestore.rules) → Publish.
    These rules:
    - only let a **signed-in customer** create an order, and only under
      their own `userId` (the Flutter app now requires Google Sign-In),
    - only let signed-in **admins** read, update, or delete orders,
+   - let any signed-in customer **read** the catalog (`catalog_items`),
+     but only admins can add/edit/delete items,
    - let a signed-in user read/write *their own* `users/{uid}` profile
      doc, and let admins read any of them,
    - let a signed-in user read *their own* `admins/{email}` doc (so the
      dashboard can check "am I an admin?"), but nobody can write to the
      `admins` collection from a client.
-4. **Add yourself as an admin** — Firestore Database → Data → start a
+5. **Deploy the Storage security rules** — Storage → Rules → paste the
+   contents of [`storage.rules`](./storage.rules) → Publish. These let
+   any signed-in customer view catalog photos, only admins upload/replace
+   them, and a customer can only upload an order-item photo into their
+   own folder (visible to them and to admins).
+6. **Add yourself as an admin** — Firestore Database → Data → start a
    collection named `admins` → create a document whose **document ID is
    your Google account's email, lowercase** (e.g. `you@gmail.com`) → any
    field, e.g. `{ role: "admin" }` → Save. Repeat for each admin you want
    to grant access to. (This is separate from being a *customer* — an
    admin doesn't need a `users/{uid}` doc, and a customer doesn't need an
    `admins/{email}` doc.)
-5. Open the dashboard and sign in with that Google account.
+7. Open the dashboard, sign in with that Google account, and go to the
+   **Catalog** tab → **Seed default catalog** to populate the original 11
+   items (with prices, no photos yet) so the app has something to show —
+   or start from scratch with **+ Add Item**.
 
-If you sign in before step 4, you'll land on an "Access denied" screen —
+If you sign in before step 6, you'll land on an "Access denied" screen —
 that's expected. Add the admin doc, then sign in again.
 
 ## Deploying to GitHub Pages
@@ -59,8 +78,7 @@ Authentication → Settings → Authorized domains.
 
 ## Data model
 
-Reads/writes the `orders` collection, matching the Flutter app's
-`LaundryOrder.toJson()` shape:
+`orders/{orderId}` — matches the Flutter app's `LaundryOrder.toJson()`:
 
 ```
 orders/{orderId}
@@ -70,12 +88,30 @@ orders/{orderId}
   createdAt: ISO 8601 string
   userId: string   (Firebase Auth uid of the customer who placed it)
   userEmail: string
-  items: [{ type, quantity, ironRequested, washPrice, ironPrice }]
+  items: [{ itemId, nameEn, nameAr, quantity, ironRequested, washPrice, ironPrice, photoUrl }]
   pickupDetails: { fullName, phone, address, city, date, timeSlot, notes }
+```
+
+`catalog_items/{itemId}` — the clothing catalog, fully managed from the
+Catalog tab; the Flutter app reads this collection live:
+
+```
+catalog_items/{itemId}
+  nameEn, nameAr: string
+  washPrice, ironPrice: number
+  imageUrl: string | null   (Storage download URL, set by the Catalog tab)
+  active: boolean            (inactive items are hidden in the app)
+  sortOrder: number
 ```
 
 Customer profiles collected at sign-up live separately in
 `users/{uid}`: `{ uid, email, fullName, phone, photoUrl, updatedAt }`.
+
+`items[].photoUrl` on an order is a snapshot at order time (Storage path
+`order_photos/{userId}/{orderId}/{itemId}.jpg`) — it doesn't change even
+if the customer or catalog data changes later. `nameEn`/`nameAr`/prices
+on an order line are snapshots too, so editing a catalog item's price
+never rewrites historical orders.
 
 Changing `status` from the dashboard writes straight to Firestore; the
 Flutter app doesn't currently read status changes back (it's a

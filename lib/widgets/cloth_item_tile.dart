@@ -1,7 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../l10n/app_localizations.dart';
-import '../l10n/localization_helpers.dart';
 import '../models/cart_item.dart';
 import '../theme/app_theme.dart';
 
@@ -9,12 +11,14 @@ class ClothItemTile extends StatelessWidget {
   final CartItem cartItem;
   final ValueChanged<int> onQuantityChanged;
   final ValueChanged<bool> onIronChanged;
+  final VoidCallback onPhotoTap;
 
   const ClothItemTile({
     super.key,
     required this.cartItem,
     required this.onQuantityChanged,
     required this.onIronChanged,
+    required this.onPhotoTap,
   });
 
   @override
@@ -22,6 +26,7 @@ class ClothItemTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final item = cartItem.item;
     final selected = cartItem.quantity > 0;
+    final languageCode = Localizations.localeOf(context).languageCode;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -39,22 +44,14 @@ class ClothItemTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: AppTheme.primary.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(item.icon, color: AppTheme.primary),
-              ),
+              _ItemThumbnail(imageUrl: item.imageUrl),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      item.type.label(l10n),
+                      item.localizedName(languageCode),
                       style: const TextStyle(
                           fontWeight: FontWeight.w700, fontSize: 14.5),
                     ),
@@ -73,23 +70,147 @@ class ClothItemTile extends StatelessWidget {
               ),
             ],
           ),
-          if (selected && item.ironPrice > 0) ...[
+          if (selected) ...[
             const Divider(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  l10n.addIroning,
-                  style: const TextStyle(fontSize: 13.5),
-                ),
-                Switch(
-                  value: cartItem.ironRequested,
-                  activeTrackColor: AppTheme.primary,
-                  onChanged: onIronChanged,
-                ),
-              ],
+            if (item.ironPrice > 0) ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l10n.addIroning,
+                    style: const TextStyle(fontSize: 13.5),
+                  ),
+                  Switch(
+                    value: cartItem.ironRequested,
+                    activeTrackColor: AppTheme.primary,
+                    onChanged: onIronChanged,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+            ],
+            _PhotoPickerRow(
+              photo: cartItem.photo,
+              onTap: onPhotoTap,
+              l10n: l10n,
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ItemThumbnail extends StatelessWidget {
+  final String? imageUrl;
+
+  const _ItemThumbnail({required this.imageUrl});
+
+  @override
+  Widget build(BuildContext context) {
+    final url = imageUrl;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        width: 46,
+        height: 46,
+        color: AppTheme.primary.withValues(alpha: 0.10),
+        child: url == null || url.isEmpty
+            ? const Icon(Icons.local_laundry_service, color: AppTheme.primary)
+            : Image.network(
+                url,
+                fit: BoxFit.cover,
+                loadingBuilder: (context, child, progress) {
+                  if (progress == null) return child;
+                  return const Center(
+                    child: SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  );
+                },
+                errorBuilder: (context, error, stack) => const Icon(
+                  Icons.local_laundry_service,
+                  color: AppTheme.primary,
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class _PhotoPickerRow extends StatelessWidget {
+  final XFile? photo;
+  final VoidCallback onTap;
+  final AppLocalizations l10n;
+
+  const _PhotoPickerRow({
+    required this.photo,
+    required this.onTap,
+    required this.l10n,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final localPhoto = photo;
+    if (localPhoto == null) {
+      return InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.add_a_photo_outlined,
+                  size: 18, color: AppTheme.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.addItemPhoto,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: FutureBuilder<Uint8List>(
+                future: localPhoto.readAsBytes(),
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData) {
+                    return Container(color: Colors.grey.shade100);
+                  }
+                  return Image.memory(snapshot.data!, fit: BoxFit.cover);
+                },
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            l10n.changeItemPhoto,
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.primary,
+            ),
+          ),
         ],
       ),
     );

@@ -11,19 +11,31 @@ import {
   collection,
   doc,
   getDoc,
+  addDoc,
+  setDoc,
   onSnapshot,
   query,
   orderBy,
   updateDoc,
   deleteDoc,
+  serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import {
+  getStorage,
+  ref,
+  uploadBytes,
+  getDownloadURL,
+} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-storage.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const storage = getStorage(app);
 
-const ITEM_LABELS = {
+// Fallback labels for legacy orders placed before items carried their own
+// nameEn/nameAr snapshot.
+const LEGACY_ITEM_LABELS = {
   shirt: "Shirt",
   tshirt: "T-Shirt",
   pants: "Pants / Trousers",
@@ -36,6 +48,20 @@ const ITEM_LABELS = {
   blanket: "Blanket",
   other: "Other Item",
 };
+
+const DEFAULT_CATALOG_SEED = [
+  { id: "shirt", nameEn: "Shirt", nameAr: "قميص", washPrice: 15, ironPrice: 8, sortOrder: 0 },
+  { id: "tshirt", nameEn: "T-Shirt", nameAr: "تي شيرت", washPrice: 12, ironPrice: 6, sortOrder: 1 },
+  { id: "pants", nameEn: "Pants / Trousers", nameAr: "بنطلون", washPrice: 18, ironPrice: 8, sortOrder: 2 },
+  { id: "dress", nameEn: "Dress", nameAr: "فستان", washPrice: 30, ironPrice: 15, sortOrder: 3 },
+  { id: "thobeAbaya", nameEn: "Thobe / Abaya", nameAr: "ثوب / عباية", washPrice: 25, ironPrice: 12, sortOrder: 4 },
+  { id: "jacket", nameEn: "Jacket / Coat", nameAr: "جاكيت / معطف", washPrice: 35, ironPrice: 18, sortOrder: 5 },
+  { id: "bedsheet", nameEn: "Bedsheet", nameAr: "ملاءة سرير", washPrice: 28, ironPrice: 14, sortOrder: 6 },
+  { id: "towel", nameEn: "Towel", nameAr: "منشفة", washPrice: 10, ironPrice: 5, sortOrder: 7 },
+  { id: "suit", nameEn: "Suit (2-piece)", nameAr: "بدلة (قطعتين)", washPrice: 50, ironPrice: 25, sortOrder: 8 },
+  { id: "blanket", nameEn: "Blanket", nameAr: "بطانية", washPrice: 40, ironPrice: 0, sortOrder: 9 },
+  { id: "other", nameEn: "Other Item", nameAr: "صنف آخر", washPrice: 20, ironPrice: 10, sortOrder: 10 },
+];
 
 const STATUS_LABELS = {
   pending: "Pending Pickup",
@@ -71,9 +97,42 @@ const modalCloseBtn = document.getElementById("modal-close-btn");
 const modalOrderId = document.getElementById("modal-order-id");
 const modalBody = document.getElementById("modal-body");
 
+const tabButtons = document.querySelectorAll(".tab-btn");
+const tabPanels = {
+  orders: document.getElementById("tab-orders"),
+  catalog: document.getElementById("tab-catalog"),
+};
+
+const catalogGrid = document.getElementById("catalog-grid");
+const catalogLoading = document.getElementById("catalog-loading");
+const catalogEmpty = document.getElementById("catalog-empty");
+const addItemBtn = document.getElementById("add-item-btn");
+const seedCatalogBtn = document.getElementById("seed-catalog-btn");
+
+const itemModalBackdrop = document.getElementById("item-modal");
+const itemModalCloseBtn = document.getElementById("item-modal-close-btn");
+const itemModalTitle = document.getElementById("item-modal-title");
+const itemForm = document.getElementById("item-form");
+const itemFormError = document.getElementById("item-form-error");
+const itemImageInput = document.getElementById("item-image-input");
+const itemImagePreview = document.getElementById("item-image-preview");
+const itemImagePlaceholder = document.getElementById("item-image-placeholder");
+const itemNameEnInput = document.getElementById("item-name-en");
+const itemNameArInput = document.getElementById("item-name-ar");
+const itemWashPriceInput = document.getElementById("item-wash-price");
+const itemIronPriceInput = document.getElementById("item-iron-price");
+const itemSortOrderInput = document.getElementById("item-sort-order");
+const itemActiveInput = document.getElementById("item-active");
+const itemDeleteBtn = document.getElementById("item-delete-btn");
+const itemSaveBtn = document.getElementById("item-save-btn");
+
 // ---------- State ----------
 let allOrders = [];
+let allCatalogItems = [];
 let unsubscribeOrders = null;
+let unsubscribeCatalog = null;
+let editingItemId = null;
+let pendingImageFile = null;
 
 // ---------- Screen switching ----------
 function showScreen(name) {
@@ -81,6 +140,17 @@ function showScreen(name) {
     screens[key].classList.toggle("hidden", key !== name);
   }
 }
+
+// ---------- Tabs ----------
+tabButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const tab = btn.dataset.tab;
+    tabButtons.forEach((b) => b.classList.toggle("active", b === btn));
+    for (const key of Object.keys(tabPanels)) {
+      tabPanels[key].classList.toggle("hidden", key !== tab);
+    }
+  });
+});
 
 // ---------- Auth ----------
 googleSignInBtn.addEventListener("click", async () => {
@@ -113,6 +183,10 @@ onAuthStateChanged(auth, async (user) => {
     unsubscribeOrders();
     unsubscribeOrders = null;
   }
+  if (unsubscribeCatalog) {
+    unsubscribeCatalog();
+    unsubscribeCatalog = null;
+  }
 
   if (!user) {
     showScreen("login");
@@ -139,6 +213,7 @@ onAuthStateChanged(auth, async (user) => {
   userEmailEl.textContent = user.email;
   showScreen("dashboard");
   subscribeOrders();
+  subscribeCatalog();
 });
 
 // ---------- Orders subscription ----------
@@ -270,6 +345,17 @@ function buildStatusSelect(order) {
   return select;
 }
 
+function itemDisplayName(item) {
+  return (
+    item.nameEn ||
+    LEGACY_ITEM_LABELS[item.itemId] ||
+    LEGACY_ITEM_LABELS[item.type] ||
+    item.itemId ||
+    item.type ||
+    "Item"
+  );
+}
+
 // ---------- Order detail modal ----------
 function openOrderModal(order) {
   const pickup = order.pickupDetails || {};
@@ -279,9 +365,16 @@ function openOrderModal(order) {
     .map(
       (item) => `
       <div class="item-row">
-        <div>
-          <span class="item-name">${escapeHtml(ITEM_LABELS[item.type] || item.type)} ×${item.quantity}</span>
-          ${item.ironRequested ? '<span class="item-iron-badge">Add ironing</span>' : ""}
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${
+            item.photoUrl
+              ? `<img src="${escapeHtml(item.photoUrl)}" alt="" style="width:36px;height:36px;border-radius:8px;object-fit:cover;flex-shrink:0;" />`
+              : `<span style="width:36px;height:36px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;">🧺</span>`
+          }
+          <div>
+            <span class="item-name">${escapeHtml(itemDisplayName(item))} ×${item.quantity}</span>
+            ${item.ironRequested ? '<span class="item-iron-badge">Add ironing</span>' : ""}
+          </div>
         </div>
         <div>${formatNumber(lineTotal(item))} EGP</div>
       </div>`
@@ -301,6 +394,7 @@ function openOrderModal(order) {
       <div class="info-line"><span class="icon">📍</span><span>${escapeHtml(pickup.address || "—")}, ${escapeHtml(pickup.city || "—")}</span></div>
       <div class="info-line"><span class="icon">📅</span><span>${escapeHtml(formatPickup(pickup))}</span></div>
       ${pickup.notes ? `<div class="info-line"><span class="icon">📝</span><span>${escapeHtml(pickup.notes)}</span></div>` : ""}
+      ${order.userEmail ? `<div class="info-line"><span class="icon">✉️</span><span>${escapeHtml(order.userEmail)}</span></div>` : ""}
     </div>
 
     <div class="modal-section">
@@ -342,6 +436,201 @@ modalBackdrop.addEventListener("click", (e) => {
 // ---------- Filters ----------
 searchInput.addEventListener("input", renderTable);
 statusFilter.addEventListener("change", renderTable);
+
+// ---------- Catalog subscription ----------
+function subscribeCatalog() {
+  catalogLoading.classList.remove("hidden");
+  catalogEmpty.classList.add("hidden");
+
+  const catalogQuery = query(collection(db, "catalog_items"), orderBy("sortOrder"));
+  unsubscribeCatalog = onSnapshot(
+    catalogQuery,
+    (snapshot) => {
+      allCatalogItems = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      catalogLoading.classList.add("hidden");
+      renderCatalog();
+    },
+    (error) => {
+      catalogLoading.classList.add("hidden");
+      catalogGrid.innerHTML = "";
+      catalogEmpty.textContent = `Failed to load catalog: ${error.message}`;
+      catalogEmpty.classList.remove("hidden");
+    }
+  );
+}
+
+function renderCatalog() {
+  catalogGrid.innerHTML = "";
+  if (allCatalogItems.length === 0) {
+    catalogEmpty.classList.remove("hidden");
+    catalogEmpty.querySelector("p").textContent = "No catalog items yet.";
+    return;
+  }
+  catalogEmpty.classList.add("hidden");
+  for (const item of allCatalogItems) {
+    catalogGrid.appendChild(buildCatalogCard(item));
+  }
+}
+
+function buildCatalogCard(item) {
+  const card = document.createElement("div");
+  card.className = `catalog-card${item.active === false ? " catalog-card-inactive" : ""}`;
+  card.innerHTML = `
+    ${
+      item.imageUrl
+        ? `<img class="catalog-card-image" src="${escapeHtml(item.imageUrl)}" alt="" />`
+        : `<div class="catalog-card-image-placeholder">🧺</div>`
+    }
+    <div class="catalog-card-body">
+      <p class="catalog-card-name">${escapeHtml(item.nameEn || item.id)}</p>
+      <p class="catalog-card-name-ar">${escapeHtml(item.nameAr || "")}</p>
+      <div class="catalog-card-prices">
+        <span>Wash ${formatNumber(item.washPrice)} EGP</span>
+        <span>·</span>
+        <span>Iron ${formatNumber(item.ironPrice)} EGP</span>
+      </div>
+      ${item.active === false ? '<span class="catalog-card-badge">Inactive</span>' : ""}
+    </div>
+  `;
+  card.addEventListener("click", () => openItemModal(item));
+  return card;
+}
+
+addItemBtn.addEventListener("click", () => openItemModal(null));
+
+seedCatalogBtn.addEventListener("click", async () => {
+  seedCatalogBtn.disabled = true;
+  seedCatalogBtn.textContent = "Seeding…";
+  try {
+    for (const item of DEFAULT_CATALOG_SEED) {
+      const { id, ...data } = item;
+      await setDoc(doc(db, "catalog_items", id), { ...data, imageUrl: null, active: true });
+    }
+  } catch (error) {
+    alert(`Failed to seed catalog: ${error.message}`);
+  } finally {
+    seedCatalogBtn.disabled = false;
+    seedCatalogBtn.textContent = "Seed default catalog (11 items)";
+  }
+});
+
+// ---------- Item add/edit modal ----------
+function openItemModal(item) {
+  editingItemId = item ? item.id : null;
+  pendingImageFile = null;
+  itemFormError.classList.add("hidden");
+  itemModalTitle.textContent = item ? "Edit Item" : "Add Item";
+  itemNameEnInput.value = item?.nameEn || "";
+  itemNameArInput.value = item?.nameAr || "";
+  itemWashPriceInput.value = item?.washPrice ?? "";
+  itemIronPriceInput.value = item?.ironPrice ?? "";
+  itemSortOrderInput.value = item?.sortOrder ?? allCatalogItems.length;
+  itemActiveInput.checked = item?.active !== false;
+  itemDeleteBtn.classList.toggle("hidden", !item);
+  itemImageInput.value = "";
+
+  if (item?.imageUrl) {
+    itemImagePreview.src = item.imageUrl;
+    itemImagePreview.classList.remove("hidden");
+    itemImagePlaceholder.classList.add("hidden");
+  } else {
+    itemImagePreview.classList.add("hidden");
+    itemImagePlaceholder.classList.remove("hidden");
+  }
+
+  itemModalBackdrop.classList.remove("hidden");
+}
+
+function closeItemModal() {
+  itemModalBackdrop.classList.add("hidden");
+  editingItemId = null;
+  pendingImageFile = null;
+}
+
+itemModalCloseBtn.addEventListener("click", closeItemModal);
+itemModalBackdrop.addEventListener("click", (e) => {
+  if (e.target === itemModalBackdrop) closeItemModal();
+});
+
+itemImageInput.addEventListener("change", () => {
+  const file = itemImageInput.files && itemImageInput.files[0];
+  if (!file) return;
+  pendingImageFile = file;
+  const reader = new FileReader();
+  reader.onload = () => {
+    itemImagePreview.src = reader.result;
+    itemImagePreview.classList.remove("hidden");
+    itemImagePlaceholder.classList.add("hidden");
+  };
+  reader.readAsDataURL(file);
+});
+
+itemDeleteBtn.addEventListener("click", async () => {
+  if (!editingItemId) return;
+  if (!confirm("Delete this catalog item? Existing orders that reference it keep their own copy of the name/price.")) return;
+  itemDeleteBtn.disabled = true;
+  try {
+    await deleteDoc(doc(db, "catalog_items", editingItemId));
+    closeItemModal();
+  } catch (error) {
+    itemFormError.textContent = `Failed to delete: ${error.message}`;
+    itemFormError.classList.remove("hidden");
+  } finally {
+    itemDeleteBtn.disabled = false;
+  }
+});
+
+itemForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  itemFormError.classList.add("hidden");
+  itemSaveBtn.disabled = true;
+  const originalLabel = itemSaveBtn.textContent;
+  itemSaveBtn.textContent = "Saving…";
+
+  try {
+    const data = {
+      nameEn: itemNameEnInput.value.trim(),
+      nameAr: itemNameArInput.value.trim(),
+      washPrice: Number(itemWashPriceInput.value) || 0,
+      ironPrice: Number(itemIronPriceInput.value) || 0,
+      sortOrder: Number(itemSortOrderInput.value) || 0,
+      active: itemActiveInput.checked,
+    };
+
+    if (!data.nameEn) {
+      throw new Error("English name is required.");
+    }
+
+    let docRef;
+    if (editingItemId) {
+      docRef = doc(db, "catalog_items", editingItemId);
+      await updateDoc(docRef, data);
+    } else {
+      docRef = await addDoc(collection(db, "catalog_items"), {
+        ...data,
+        imageUrl: null,
+        createdAt: serverTimestamp(),
+      });
+    }
+
+    if (pendingImageFile) {
+      const imageRef = ref(storage, `catalog/${docRef.id}.jpg`);
+      await uploadBytes(imageRef, pendingImageFile, {
+        contentType: pendingImageFile.type || "image/jpeg",
+      });
+      const url = await getDownloadURL(imageRef);
+      await updateDoc(docRef, { imageUrl: url });
+    }
+
+    closeItemModal();
+  } catch (error) {
+    itemFormError.textContent = error.message;
+    itemFormError.classList.remove("hidden");
+  } finally {
+    itemSaveBtn.disabled = false;
+    itemSaveBtn.textContent = originalLabel;
+  }
+});
 
 // ---------- Helpers ----------
 function lineTotal(item) {
