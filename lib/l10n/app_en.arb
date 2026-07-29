@@ -108,7 +108,6 @@
   "commonDelete": "Delete",
   "commonClose": "Close",
 
-  "signInTitle": "Welcome to Alamein Laundry",
   "signInSubtitle": "Sign in with Google to schedule pickups and track your orders.",
   "signInWithGoogle": "Sign in with Google",
   "signInGenericError": "Sign-in failed. Please try again.",

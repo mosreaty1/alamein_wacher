@@ -279,9 +279,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonClose => 'إغلاق';
 
   @override
-  String get signInTitle => 'مرحبًا بك في مغسلة العلمين';
-
-  @override
   String get signInSubtitle =>
       'سجّل الدخول بحساب جوجل لحجز مواعيد الاستلام ومتابعة طلباتك.';
 

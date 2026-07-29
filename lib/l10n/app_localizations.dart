@@ -602,12 +602,6 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get commonClose;
 
-  /// No description provided for @signInTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome to Alamein Laundry'**
-  String get signInTitle;
-
   /// No description provided for @signInSubtitle.
   ///
   /// In en, this message translates to:

@@ -278,9 +278,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonClose => 'Close';
 
   @override
-  String get signInTitle => 'Welcome to Alamein Laundry';
-
-  @override
   String get signInSubtitle =>
       'Sign in with Google to schedule pickups and track your orders.';
 
