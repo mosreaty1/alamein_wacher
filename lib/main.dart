@@ -79,7 +79,7 @@ class AlameinLaundryApp extends StatelessWidget {
       child: Consumer<LocaleProvider>(
         builder: (context, locale, _) {
           return MaterialApp(
-            title: 'Alamein Laundry',
+            title: 'الغسالة',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
             locale: locale.locale,
