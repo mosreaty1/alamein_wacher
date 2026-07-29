@@ -31,6 +31,8 @@
   "photoSourceCamera": "التقاط صورة",
   "photoSourceGallery": "اختيار من المعرض",
   "photoSourceRemove": "إزالة الصورة",
+  "noCatalogItemsTitle": "لا توجد أصناف متاحة بعد",
+  "noCatalogItemsDesc": "لم يتم إعداد قائمة الملابس بعد. يرجى المحاولة لاحقًا.",
   "itemsSelected": "{count, plural, =0{لم يتم اختيار أي صنف} =1{تم اختيار صنف واحد} =2{تم اختيار صنفين} few{تم اختيار {count} أصناف} many{تم اختيار {count} صنفًا} other{تم اختيار {count} صنف}}",
   "@itemsSelected": {
     "placeholders": {

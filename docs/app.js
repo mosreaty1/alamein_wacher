@@ -11,7 +11,6 @@ import {
   doc,
   getDoc,
   addDoc,
-  setDoc,
   onSnapshot,
   query,
   orderBy,
@@ -48,19 +47,6 @@ const LEGACY_ITEM_LABELS = {
   other: "Other Item",
 };
 
-const DEFAULT_CATALOG_SEED = [
-  { id: "shirt", nameEn: "Shirt", nameAr: "قميص", washPrice: 15, ironPrice: 8, sortOrder: 0 },
-  { id: "tshirt", nameEn: "T-Shirt", nameAr: "تي شيرت", washPrice: 12, ironPrice: 6, sortOrder: 1 },
-  { id: "pants", nameEn: "Pants / Trousers", nameAr: "بنطلون", washPrice: 18, ironPrice: 8, sortOrder: 2 },
-  { id: "dress", nameEn: "Dress", nameAr: "فستان", washPrice: 30, ironPrice: 15, sortOrder: 3 },
-  { id: "thobeAbaya", nameEn: "Thobe / Abaya", nameAr: "ثوب / عباية", washPrice: 25, ironPrice: 12, sortOrder: 4 },
-  { id: "jacket", nameEn: "Jacket / Coat", nameAr: "جاكيت / معطف", washPrice: 35, ironPrice: 18, sortOrder: 5 },
-  { id: "bedsheet", nameEn: "Bedsheet", nameAr: "ملاءة سرير", washPrice: 28, ironPrice: 14, sortOrder: 6 },
-  { id: "towel", nameEn: "Towel", nameAr: "منشفة", washPrice: 10, ironPrice: 5, sortOrder: 7 },
-  { id: "suit", nameEn: "Suit (2-piece)", nameAr: "بدلة (قطعتين)", washPrice: 50, ironPrice: 25, sortOrder: 8 },
-  { id: "blanket", nameEn: "Blanket", nameAr: "بطانية", washPrice: 40, ironPrice: 0, sortOrder: 9 },
-  { id: "other", nameEn: "Other Item", nameAr: "صنف آخر", washPrice: 20, ironPrice: 10, sortOrder: 10 },
-];
 
 const STATUS_LABELS = {
   pending: "Pending Pickup",
@@ -109,7 +95,6 @@ const catalogGrid = document.getElementById("catalog-grid");
 const catalogLoading = document.getElementById("catalog-loading");
 const catalogEmpty = document.getElementById("catalog-empty");
 const addItemBtn = document.getElementById("add-item-btn");
-const seedCatalogBtn = document.getElementById("seed-catalog-btn");
 
 const itemModalBackdrop = document.getElementById("item-modal");
 const itemModalCloseBtn = document.getElementById("item-modal-close-btn");
@@ -480,7 +465,8 @@ function renderCatalog() {
   catalogGrid.innerHTML = "";
   if (allCatalogItems.length === 0) {
     catalogEmpty.classList.remove("hidden");
-    catalogEmpty.querySelector("p").textContent = "No catalog items yet.";
+    catalogEmpty.querySelector("p").textContent =
+      'No catalog items yet. Click "+ Add Item" above to add your first one.';
     return;
   }
   catalogEmpty.classList.add("hidden");
@@ -514,22 +500,6 @@ function buildCatalogCard(item) {
 }
 
 addItemBtn.addEventListener("click", () => openItemModal(null));
-
-seedCatalogBtn.addEventListener("click", async () => {
-  seedCatalogBtn.disabled = true;
-  seedCatalogBtn.textContent = "Seeding…";
-  try {
-    for (const item of DEFAULT_CATALOG_SEED) {
-      const { id, ...data } = item;
-      await setDoc(doc(db, "catalog_items", id), { ...data, imageUrl: null, active: true });
-    }
-  } catch (error) {
-    alert(`Failed to seed catalog: ${error.message}`);
-  } finally {
-    seedCatalogBtn.disabled = false;
-    seedCatalogBtn.textContent = "Seed default catalog (11 items)";
-  }
-});
 
 // ---------- Item add/edit modal ----------
 function openItemModal(item) {

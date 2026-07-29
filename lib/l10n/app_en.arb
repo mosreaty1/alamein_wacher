@@ -31,6 +31,8 @@
   "photoSourceCamera": "Take a photo",
   "photoSourceGallery": "Choose from gallery",
   "photoSourceRemove": "Remove photo",
+  "noCatalogItemsTitle": "No items available yet",
+  "noCatalogItemsDesc": "The clothes catalog hasn't been set up yet. Please check back soon.",
   "itemsSelected": "{count, plural, =0{No items selected} =1{1 item selected} other{{count} items selected}}",
   "@itemsSelected": {
     "placeholders": {

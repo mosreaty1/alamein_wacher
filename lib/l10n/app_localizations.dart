@@ -266,6 +266,18 @@ abstract class AppLocalizations {
   /// **'Remove photo'**
   String get photoSourceRemove;
 
+  /// No description provided for @noCatalogItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No items available yet'**
+  String get noCatalogItemsTitle;
+
+  /// No description provided for @noCatalogItemsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The clothes catalog hasn\'t been set up yet. Please check back soon.'**
+  String get noCatalogItemsDesc;
+
   /// No description provided for @itemsSelected.
   ///
   /// In en, this message translates to:

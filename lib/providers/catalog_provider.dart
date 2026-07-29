@@ -11,7 +11,7 @@ class CatalogProvider extends ChangeNotifier {
   static const _prefsKey = 'catalog_cache';
   static const _collection = 'catalog_items';
 
-  List<CatalogItem> _items = defaultCatalogSeed;
+  List<CatalogItem> _items = [];
   bool _loading = true;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _sub;
 
@@ -41,7 +41,6 @@ class CatalogProvider extends ChangeNotifier {
   }
 
   void _onSnapshot(QuerySnapshot<Map<String, dynamic>> snapshot) {
-    if (snapshot.docs.isEmpty) return;
     _items = snapshot.docs
         .map((d) => CatalogItem.fromJson(d.id, d.data()))
         .toList();

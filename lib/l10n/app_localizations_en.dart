@@ -93,6 +93,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoSourceRemove => 'Remove photo';
 
   @override
+  String get noCatalogItemsTitle => 'No items available yet';
+
+  @override
+  String get noCatalogItemsDesc =>
+      'The clothes catalog hasn\'t been set up yet. Please check back soon.';
+
+  @override
   String itemsSelected(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

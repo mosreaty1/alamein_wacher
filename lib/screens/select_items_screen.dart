@@ -72,7 +72,8 @@ class SelectItemsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cart = context.watch<CartProvider>();
-    final catalogItems = context.watch<CatalogProvider>().items;
+    final catalog = context.watch<CatalogProvider>();
+    final catalogItems = catalog.items;
 
     return Scaffold(
       appBar: AppBar(
@@ -91,27 +92,65 @@ class SelectItemsScreen extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              itemCount: catalogItems.length,
-              itemBuilder: (context, index) {
-                final itemId = catalogItems[index].id;
-                final cartItem = cart.items[itemId];
-                if (cartItem == null) return const SizedBox.shrink();
-                return ClothItemTile(
-                  cartItem: cartItem,
-                  onQuantityChanged: (q) =>
-                      context.read<CartProvider>().setQuantity(itemId, q),
-                  onIronChanged: (v) =>
-                      context.read<CartProvider>().toggleIron(itemId, v),
-                  onPhotoTap: () =>
-                      _pickPhoto(context, itemId, cartItem.photo != null),
-                );
-              },
-            ),
+            child: catalog.loading
+                ? const Center(child: CircularProgressIndicator())
+                : catalogItems.isEmpty
+                    ? _EmptyCatalog(l10n: l10n)
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                        itemCount: catalogItems.length,
+                        itemBuilder: (context, index) {
+                          final itemId = catalogItems[index].id;
+                          final cartItem = cart.items[itemId];
+                          if (cartItem == null) return const SizedBox.shrink();
+                          return ClothItemTile(
+                            cartItem: cartItem,
+                            onQuantityChanged: (q) =>
+                                context.read<CartProvider>().setQuantity(itemId, q),
+                            onIronChanged: (v) =>
+                                context.read<CartProvider>().toggleIron(itemId, v),
+                            onPhotoTap: () =>
+                                _pickPhoto(context, itemId, cartItem.photo != null),
+                          );
+                        },
+                      ),
           ),
           _BottomBar(cart: cart, l10n: l10n),
         ],
+      ),
+    );
+  }
+}
+
+class _EmptyCatalog extends StatelessWidget {
+  final AppLocalizations l10n;
+
+  const _EmptyCatalog({required this.l10n});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.local_laundry_service_outlined,
+                size: 56, color: Colors.grey.shade300),
+            const SizedBox(height: 16),
+            Text(
+              l10n.noCatalogItemsTitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.noCatalogItemsDesc,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+            ),
+          ],
+        ),
       ),
     );
   }

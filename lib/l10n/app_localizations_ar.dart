@@ -93,6 +93,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get photoSourceRemove => 'إزالة الصورة';
 
   @override
+  String get noCatalogItemsTitle => 'لا توجد أصناف متاحة بعد';
+
+  @override
+  String get noCatalogItemsDesc =>
+      'لم يتم إعداد قائمة الملابس بعد. يرجى المحاولة لاحقًا.';
+
+  @override
   String itemsSelected(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

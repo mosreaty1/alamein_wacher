@@ -58,10 +58,10 @@ method — Google Sign-In — since that's a different audience; see step 1.)
    want to grant access to. Without this doc, the login succeeds but the
    dashboard shows "Access denied" — step 2 creates the *account*, this
    step grants it *access*.
-8. Open the dashboard and sign in with that email/password, then go to
-   the **Catalog** tab → **Seed default catalog** to populate the
-   original 11 items (with prices, no photos yet) so the app has
-   something to show — or start from scratch with **+ Add Item**.
+8. Open the dashboard, sign in with that email/password, and go to the
+   **Catalog** tab → **+ Add Item** to add real clothing items (name,
+   prices, photo). The customer app has no built-in items of its own —
+   whatever you add here is exactly what shows up there, nothing more.
 
 If you sign in before step 7, you'll land on an "Access denied" screen —
 that's expected. Add the admin doc, then sign in again.
