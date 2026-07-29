@@ -113,20 +113,23 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            SizedBox(
-              height: 132,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: catalog.items.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (context, index) {
-                  final item = catalog.items[index];
-                  return _CategoryCard(
-                    item: item,
-                    onTap: () => _openCategory(context, item),
-                  );
-                },
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: catalog.items.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 0.78,
               ),
+              itemBuilder: (context, index) {
+                final item = catalog.items[index];
+                return _CategoryCard(
+                  item: item,
+                  onTap: () => _openCategory(context, item),
+                );
+              },
             ),
           ],
         ],
@@ -151,7 +154,6 @@ class _CategoryCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Container(
-        width: 104,
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -161,23 +163,25 @@ class _CategoryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                width: double.infinity,
-                height: 60,
-                color: AppTheme.purpleSoft,
-                child: imageUrl == null || imageUrl.isEmpty
-                    ? const Icon(Icons.local_laundry_service,
-                        color: AppTheme.purple)
-                    : Image.network(
-                        imageUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stack) => const Icon(
-                          Icons.local_laundry_service,
-                          color: AppTheme.purple,
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  width: double.infinity,
+                  color: AppTheme.purpleSoft,
+                  padding: const EdgeInsets.all(6),
+                  child: imageUrl == null || imageUrl.isEmpty
+                      ? const Icon(Icons.local_laundry_service,
+                          color: AppTheme.purple)
+                      : Image.network(
+                          imageUrl,
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stack) => const Icon(
+                            Icons.local_laundry_service,
+                            color: AppTheme.purple,
+                          ),
                         ),
-                      ),
+                ),
               ),
             ),
             const SizedBox(height: 8),
