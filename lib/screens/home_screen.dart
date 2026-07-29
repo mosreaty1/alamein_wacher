@@ -62,14 +62,12 @@ class HomeScreen extends StatelessWidget {
                   width: 44,
                   height: 44,
                   alignment: Alignment.center,
+                  padding: const EdgeInsets.all(8),
                   decoration: const BoxDecoration(
                     color: AppTheme.purpleSoft,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.local_laundry_service,
-                    color: AppTheme.purple,
-                  ),
+                  child: Image.asset('assets/images/logo_colored.png'),
                 ),
                 const SizedBox(height: 14),
                 Text(
@@ -94,7 +92,11 @@ class HomeScreen extends StatelessWidget {
                       backgroundColor: AppTheme.purple,
                       foregroundColor: Colors.white,
                     ),
-                    icon: const Icon(Icons.local_laundry_service),
+                    icon: Image.asset(
+                      'assets/images/logo_white.png',
+                      width: 20,
+                      height: 20,
+                    ),
                     label: Text(l10n.homeStartOrder),
                   ),
                 ),
