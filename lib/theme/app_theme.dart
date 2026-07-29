@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 class AppTheme {
   AppTheme._();
 
-  static const Color primary = Color(0xFF0E7C86);
-  static const Color primaryDark = Color(0xFF075056);
+  // Brand purple, sampled from the logo, and its shades — the app's main
+  // color everywhere (buttons, links, selected states, nav highlights).
+  static const Color primary = Color(0xFF6518BE);
+  static const Color primaryDark = Color(0xFF3E0F76);
   static const Color accent = Color(0xFFFF9F45);
   static const Color background = Color(0xFFF5F9FA);
 
-  // Brand purple, sampled from the logo.
   static const Color purple = Color(0xFF6518BE);
   static const Color purpleSoft = Color(0xFFF4EEFB);
 
@@ -77,8 +78,8 @@ class AppTheme {
         elevation: 8,
       ),
       textTheme: const TextTheme().apply(
-        bodyColor: const Color(0xFF1A2B2E),
-        displayColor: const Color(0xFF1A2B2E),
+        bodyColor: const Color(0xFF211929),
+        displayColor: const Color(0xFF211929),
       ),
     );
   }
