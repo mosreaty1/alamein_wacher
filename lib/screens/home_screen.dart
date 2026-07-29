@@ -27,27 +27,42 @@ class HomeScreen extends StatelessWidget {
         children: [
           Text(
             l10n.appName,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: Colors.black,
+            ),
           ),
           const SizedBox(height: 16),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppTheme.primary, AppTheme.primaryDark],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.grey.shade200),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    color: AppTheme.purpleSoft,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.local_laundry_service,
+                    color: AppTheme.purple,
+                  ),
+                ),
+                const SizedBox(height: 14),
                 Text(
                   l10n.homeGreeting,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: Colors.black,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
@@ -55,7 +70,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   l10n.homeWelcomeMessage,
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
                 ),
                 const SizedBox(height: 18),
                 SizedBox(
@@ -63,8 +78,8 @@ class HomeScreen extends StatelessWidget {
                   child: ElevatedButton.icon(
                     onPressed: () => _startOrder(context),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppTheme.primaryDark,
+                      backgroundColor: AppTheme.purple,
+                      foregroundColor: Colors.white,
                     ),
                     icon: const Icon(Icons.local_laundry_service),
                     label: Text(l10n.homeStartOrder),
@@ -76,7 +91,11 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 26),
           Text(
             l10n.homeHowItWorks,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: Colors.black,
+            ),
           ),
           const SizedBox(height: 12),
           Container(
@@ -84,6 +103,7 @@ class HomeScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.grey.shade200),
             ),
             child: Column(
               children: [

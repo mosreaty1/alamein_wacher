@@ -8,6 +8,10 @@ class AppTheme {
   static const Color accent = Color(0xFFFF9F45);
   static const Color background = Color(0xFFF5F9FA);
 
+  // Brand purple, sampled from the logo.
+  static const Color purple = Color(0xFF6518BE);
+  static const Color purpleSoft = Color(0xFFF4EEFB);
+
   static ThemeData light() {
     final scheme = ColorScheme.fromSeed(
       seedColor: primary,

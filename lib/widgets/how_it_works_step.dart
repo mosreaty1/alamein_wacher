@@ -26,7 +26,7 @@ class HowItWorksStep extends StatelessWidget {
             height: 32,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: AppTheme.primary,
+              color: AppTheme.purple,
               shape: BoxShape.circle,
             ),
             child: Text(
@@ -44,8 +44,11 @@ class HowItWorksStep extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style:
-                      const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    color: Colors.black,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
