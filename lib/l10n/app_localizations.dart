@@ -158,48 +158,6 @@ abstract class AppLocalizations {
   /// **'Browse Categories'**
   String get homeCategoriesTitle;
 
-  /// No description provided for @homeHowItWorks.
-  ///
-  /// In en, this message translates to:
-  /// **'How It Works'**
-  String get homeHowItWorks;
-
-  /// No description provided for @howItWorksStep1Title.
-  ///
-  /// In en, this message translates to:
-  /// **'Schedule a Pickup'**
-  String get howItWorksStep1Title;
-
-  /// No description provided for @howItWorksStep1Desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose your clothes and pickup time'**
-  String get howItWorksStep1Desc;
-
-  /// No description provided for @howItWorksStep2Title.
-  ///
-  /// In en, this message translates to:
-  /// **'We Wash & Iron'**
-  String get howItWorksStep2Title;
-
-  /// No description provided for @howItWorksStep2Desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Handled with care by our team'**
-  String get howItWorksStep2Desc;
-
-  /// No description provided for @howItWorksStep3Title.
-  ///
-  /// In en, this message translates to:
-  /// **'We Deliver'**
-  String get howItWorksStep3Title;
-
-  /// No description provided for @howItWorksStep3Desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Fresh clothes back at your door'**
-  String get howItWorksStep3Desc;
-
   /// No description provided for @selectItemsTitle.
   ///
   /// In en, this message translates to:

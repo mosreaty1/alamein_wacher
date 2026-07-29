@@ -6,7 +6,6 @@ import '../models/catalog_item.dart';
 import '../providers/cart_provider.dart';
 import '../providers/catalog_provider.dart';
 import '../theme/app_theme.dart';
-import '../widgets/how_it_works_step.dart';
 import 'select_items_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -130,43 +129,6 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 26),
-          Text(
-            l10n.homeHowItWorks,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: Colors.black,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey.shade200),
-            ),
-            child: Column(
-              children: [
-                HowItWorksStep(
-                  number: 1,
-                  title: l10n.howItWorksStep1Title,
-                  description: l10n.howItWorksStep1Desc,
-                ),
-                HowItWorksStep(
-                  number: 2,
-                  title: l10n.howItWorksStep2Title,
-                  description: l10n.howItWorksStep2Desc,
-                ),
-                HowItWorksStep(
-                  number: 3,
-                  title: l10n.howItWorksStep3Title,
-                  description: l10n.howItWorksStep3Desc,
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );

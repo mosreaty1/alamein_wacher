@@ -39,27 +39,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeCategoriesTitle => 'Browse Categories';
 
   @override
-  String get homeHowItWorks => 'How It Works';
-
-  @override
-  String get howItWorksStep1Title => 'Schedule a Pickup';
-
-  @override
-  String get howItWorksStep1Desc => 'Choose your clothes and pickup time';
-
-  @override
-  String get howItWorksStep2Title => 'We Wash & Iron';
-
-  @override
-  String get howItWorksStep2Desc => 'Handled with care by our team';
-
-  @override
-  String get howItWorksStep3Title => 'We Deliver';
-
-  @override
-  String get howItWorksStep3Desc => 'Fresh clothes back at your door';
-
-  @override
   String get selectItemsTitle => 'Select Your Clothes';
 
   @override

@@ -39,27 +39,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeCategoriesTitle => 'تصفح الأصناف';
 
   @override
-  String get homeHowItWorks => 'كيف تعمل الخدمة';
-
-  @override
-  String get howItWorksStep1Title => 'احجز موعد استلام';
-
-  @override
-  String get howItWorksStep1Desc => 'اختر ملابسك وموعد الاستلام المناسب';
-
-  @override
-  String get howItWorksStep2Title => 'نقوم بالغسيل والكي';
-
-  @override
-  String get howItWorksStep2Desc => 'بعناية فائقة من فريقنا المتخصص';
-
-  @override
-  String get howItWorksStep3Title => 'نوصلها إليك';
-
-  @override
-  String get howItWorksStep3Desc => 'ملابس نظيفة ومكوية أمام باب منزلك';
-
-  @override
   String get selectItemsTitle => 'اختر ملابسك';
 
   @override
