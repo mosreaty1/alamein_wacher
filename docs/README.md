@@ -1,7 +1,7 @@
 # Alamein Laundry — Admin Dashboard
 
 A static (no build step) admin dashboard for the Alamein Laundry Firebase
-project (`wacher`). Two tabs:
+project (`wacher`). Three tabs:
 
 - **Orders** — live orders placed from the Flutter app: filter/search,
   update status, view/delete an order's full detail (including any photo
@@ -9,6 +9,12 @@ project (`wacher`). Two tabs:
 - **Catalog** — full control of what customers see in the app: add/edit/
   delete clothing items, their wash/iron prices, and a photo for each,
   or toggle one inactive without deleting it.
+- **Settings** — the delivery fee and the list of pickup time slots
+  customers can choose from. Like the catalog, there's no built-in
+  default: until you save something here, the app has no delivery fee
+  set (defaults to 0) and no pickup times to offer (checkout is blocked
+  with a "no pickup time slots available" message until you add at
+  least one).
 
 Gated behind email/password sign-in, restricted to an email allowlist
 stored in Firestore. (The Flutter *customer* app uses a separate sign-in
@@ -39,8 +45,8 @@ method — Google Sign-In — since that's a different audience; see step 1.)
    - only let a **signed-in customer** create an order, and only under
      their own `userId` (the Flutter app requires Google Sign-In),
    - only let signed-in **admins** read, update, or delete orders,
-   - let any signed-in customer **read** the catalog (`catalog_items`),
-     but only admins can add/edit/delete items,
+   - let any signed-in customer **read** the catalog (`catalog_items`)
+     and app settings (`settings/app`), but only admins can write either,
    - let a signed-in user read/write *their own* `users/{uid}` profile
      doc, and let admins read any of them,
    - let a signed-in user read *their own* `admins/{email}` doc (so the
@@ -58,10 +64,12 @@ method — Google Sign-In — since that's a different audience; see step 1.)
    want to grant access to. Without this doc, the login succeeds but the
    dashboard shows "Access denied" — step 2 creates the *account*, this
    step grants it *access*.
-8. Open the dashboard, sign in with that email/password, and go to the
-   **Catalog** tab → **+ Add Item** to add real clothing items (name,
-   prices, photo). The customer app has no built-in items of its own —
-   whatever you add here is exactly what shows up there, nothing more.
+8. Open the dashboard, sign in with that email/password, and:
+   - go to the **Catalog** tab → **+ Add Item** to add real clothing
+     items (name, prices, photo) — the app has no built-in items;
+   - go to the **Settings** tab, set a delivery fee, and add at least
+     one pickup time slot — the app can't complete checkout without
+     these being set.
 
 If you sign in before step 7, you'll land on an "Access denied" screen —
 that's expected. Add the admin doc, then sign in again.
@@ -105,6 +113,14 @@ catalog_items/{itemId}
   imageUrl: string | null   (Storage download URL, set by the Catalog tab)
   active: boolean            (inactive items are hidden in the app)
   sortOrder: number
+```
+
+`settings/app` — the single doc backing the Settings tab:
+
+```
+settings/app
+  deliveryFee: number
+  timeSlots: string[]   (e.g. ["09:00 - 12:00", "12:00 - 16:00"])
 ```
 
 Customer profiles collected at sign-up live separately in

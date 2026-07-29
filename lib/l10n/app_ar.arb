@@ -58,6 +58,7 @@
   "selectTime": "اختر الوقت",
   "fieldRequiredError": "هذا الحقل مطلوب",
   "invalidPhoneError": "يرجى إدخال رقم هاتف صحيح",
+  "noTimeSlotsAvailable": "لا تتوفر مواعيد استلام حاليًا. يرجى المحاولة لاحقًا.",
 
   "orderSummaryTitle": "ملخص الطلب",
   "itemsSectionTitle": "الأصناف",

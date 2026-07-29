@@ -58,6 +58,7 @@
   "selectTime": "Select time",
   "fieldRequiredError": "This field is required",
   "invalidPhoneError": "Please enter a valid phone number",
+  "noTimeSlotsAvailable": "No pickup time slots are available right now. Please check back soon.",
 
   "orderSummaryTitle": "Order Summary",
   "itemsSectionTitle": "Items",

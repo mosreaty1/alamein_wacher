@@ -10,6 +10,7 @@ import 'providers/cart_provider.dart';
 import 'providers/catalog_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/orders_provider.dart';
+import 'providers/settings_provider.dart';
 import 'screens/auth_gate.dart';
 import 'theme/app_theme.dart';
 
@@ -61,10 +62,15 @@ class AlameinLaundryApp extends StatelessWidget {
         ChangeNotifierProvider<CatalogProvider>(
           create: (_) => CatalogProvider()..initialize(),
         ),
-        ChangeNotifierProxyProvider<CatalogProvider, CartProvider>(
+        ChangeNotifierProvider<SettingsProvider>(
+          create: (_) => SettingsProvider()..initialize(),
+        ),
+        ChangeNotifierProxyProvider2<CatalogProvider, SettingsProvider,
+            CartProvider>(
           create: (_) => CartProvider(),
-          update: (_, catalog, cart) =>
-              (cart ?? CartProvider())..syncCatalog(catalog.items),
+          update: (_, catalog, settings, cart) => (cart ?? CartProvider())
+            ..syncCatalog(catalog.items)
+            ..syncDeliveryFee(settings.deliveryFee),
         ),
         ChangeNotifierProvider<AuthProvider>(
           create: (_) => AuthProvider()..initialize(),

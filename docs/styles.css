@@ -133,6 +133,12 @@ body {
   border-radius: 4px;
 }
 
+.success-text {
+  color: var(--delivered);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 /* ---------- Dashboard ---------- */
 
 #dashboard-screen {
@@ -684,6 +690,58 @@ tbody tr:hover {
   margin-top: 8px;
   font-size: 12px;
   width: 100px;
+}
+
+/* ---------- Settings tab ---------- */
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 480px;
+}
+
+.settings-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 18px;
+}
+
+.time-slots-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.time-slot-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.time-slot-row input[type="text"] {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+}
+
+.time-slot-remove-btn {
+  background: none;
+  border: none;
+  color: var(--danger);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.time-slot-remove-btn:hover {
+  background: #f4e9ee;
 }
 
 @media (max-width: 640px) {

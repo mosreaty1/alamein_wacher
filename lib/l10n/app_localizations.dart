@@ -380,6 +380,12 @@ abstract class AppLocalizations {
   /// **'Please enter a valid phone number'**
   String get invalidPhoneError;
 
+  /// No description provided for @noTimeSlotsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No pickup time slots are available right now. Please check back soon.'**
+  String get noTimeSlotsAvailable;
+
   /// No description provided for @orderSummaryTitle.
   ///
   /// In en, this message translates to:

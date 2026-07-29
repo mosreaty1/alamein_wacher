@@ -4,14 +4,9 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/pickup_details.dart';
 import '../providers/auth_provider.dart';
+import '../providers/settings_provider.dart';
 import '../theme/app_theme.dart';
 import 'order_summary_screen.dart';
-
-const List<String> _timeSlots = [
-  '09:00 - 12:00',
-  '12:00 - 16:00',
-  '16:00 - 20:00',
-];
 
 class PickupDetailsScreen extends StatefulWidget {
   const PickupDetailsScreen({super.key});
@@ -93,6 +88,7 @@ class _PickupDetailsScreenState extends State<PickupDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final timeSlots = context.watch<SettingsProvider>().timeSlots;
     final dateLabel = _selectedDate == null
         ? l10n.selectDate
         : '${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}';
@@ -193,34 +189,43 @@ class _PickupDetailsScreenState extends State<PickupDetailsScreen> {
                   style: const TextStyle(
                       fontSize: 13, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: _timeSlots.map((slot) {
-                  final selected = _selectedSlot == slot;
-                  return ChoiceChip(
-                    label: Text(slot),
-                    selected: selected,
-                    selectedColor: AppTheme.primary,
-                    labelStyle: TextStyle(
-                      color: selected ? Colors.white : Colors.black87,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    backgroundColor: Colors.white,
-                    onSelected: (_) => setState(() => _selectedSlot = slot),
-                  );
-                }).toList(),
-              ),
-              if (_selectedSlot == null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    l10n.fieldRequiredError,
-                    style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                        fontSize: 12),
-                  ),
+              if (timeSlots.isEmpty)
+                Text(
+                  l10n.noTimeSlotsAvailable,
+                  style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                      fontSize: 12.5),
+                )
+              else ...[
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: timeSlots.map((slot) {
+                    final selected = _selectedSlot == slot;
+                    return ChoiceChip(
+                      label: Text(slot),
+                      selected: selected,
+                      selectedColor: AppTheme.primary,
+                      labelStyle: TextStyle(
+                        color: selected ? Colors.white : Colors.black87,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      backgroundColor: Colors.white,
+                      onSelected: (_) => setState(() => _selectedSlot = slot),
+                    );
+                  }).toList(),
                 ),
+                if (_selectedSlot == null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      l10n.fieldRequiredError,
+                      style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                          fontSize: 12),
+                    ),
+                  ),
+              ],
               const SizedBox(height: 14),
               TextFormField(
                 controller: _notesController,
@@ -233,7 +238,7 @@ class _PickupDetailsScreenState extends State<PickupDetailsScreen> {
               ),
               const SizedBox(height: 24),
               ElevatedButton(
-                onPressed: () => _submit(l10n),
+                onPressed: timeSlots.isEmpty ? null : () => _submit(l10n),
                 child: Text(l10n.continueButton),
               ),
             ],

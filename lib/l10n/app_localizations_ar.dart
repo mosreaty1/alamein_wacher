@@ -163,6 +163,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get invalidPhoneError => 'يرجى إدخال رقم هاتف صحيح';
 
   @override
+  String get noTimeSlotsAvailable =>
+      'لا تتوفر مواعيد استلام حاليًا. يرجى المحاولة لاحقًا.';
+
+  @override
   String get orderSummaryTitle => 'ملخص الطلب';
 
   @override

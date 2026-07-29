@@ -5,11 +5,12 @@ import '../models/cart_item.dart';
 import '../models/catalog_item.dart';
 
 class CartProvider extends ChangeNotifier {
-  static const double deliveryFee = 20;
+  double _deliveryFee = 0;
 
   Map<String, CartItem> _items = {};
 
   Map<String, CartItem> get items => _items;
+  double get deliveryFee => _deliveryFee;
 
   List<CartItem> get selectedLines =>
       _items.values.where((c) => c.quantity > 0).toList();
@@ -19,7 +20,7 @@ class CartProvider extends ChangeNotifier {
   double get subtotal =>
       _items.values.fold(0.0, (sum, c) => sum + c.lineTotal);
 
-  double get total => selectedLines.isEmpty ? 0 : subtotal + deliveryFee;
+  double get total => selectedLines.isEmpty ? 0 : subtotal + _deliveryFee;
 
   /// Keeps the cart in sync with the live catalog: adds newly published
   /// items, drops ones that were removed, and refreshes price/name changes
@@ -36,6 +37,13 @@ class CartProvider extends ChangeNotifier {
       );
     }
     _items = updated;
+    notifyListeners();
+  }
+
+  /// Keeps the delivery fee in sync with the admin-managed app settings.
+  void syncDeliveryFee(double fee) {
+    if (_deliveryFee == fee) return;
+    _deliveryFee = fee;
     notifyListeners();
   }
 

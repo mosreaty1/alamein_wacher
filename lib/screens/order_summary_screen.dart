@@ -36,7 +36,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
       cartLines: cart.selectedLines,
       pickupDetails: widget.pickupDetails,
       subtotal: cart.subtotal,
-      deliveryFee: CartProvider.deliveryFee,
+      deliveryFee: cart.deliveryFee,
       total: cart.total,
       userId: user?.uid ?? '',
       userEmail: user?.email ?? '',
@@ -161,7 +161,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                       currency: l10n.currency),
                   _PriceRow(
                       label: l10n.deliveryFee,
-                      value: CartProvider.deliveryFee,
+                      value: cart.deliveryFee,
                       currency: l10n.currency),
                   const Divider(height: 22),
                   _PriceRow(

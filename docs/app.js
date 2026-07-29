@@ -11,6 +11,7 @@ import {
   doc,
   getDoc,
   addDoc,
+  setDoc,
   onSnapshot,
   query,
   orderBy,
@@ -89,12 +90,22 @@ const tabButtons = document.querySelectorAll(".tab-btn");
 const tabPanels = {
   orders: document.getElementById("tab-orders"),
   catalog: document.getElementById("tab-catalog"),
+  settings: document.getElementById("tab-settings"),
 };
 
 const catalogGrid = document.getElementById("catalog-grid");
 const catalogLoading = document.getElementById("catalog-loading");
 const catalogEmpty = document.getElementById("catalog-empty");
 const addItemBtn = document.getElementById("add-item-btn");
+
+const settingsForm = document.getElementById("settings-form");
+const settingsLoading = document.getElementById("settings-loading");
+const settingsDeliveryFeeInput = document.getElementById("settings-delivery-fee");
+const timeSlotsList = document.getElementById("time-slots-list");
+const addTimeSlotBtn = document.getElementById("add-time-slot-btn");
+const settingsSaveBtn = document.getElementById("settings-save-btn");
+const settingsFormError = document.getElementById("settings-form-error");
+const settingsFormSuccess = document.getElementById("settings-form-success");
 
 const itemModalBackdrop = document.getElementById("item-modal");
 const itemModalCloseBtn = document.getElementById("item-modal-close-btn");
@@ -118,6 +129,7 @@ let allOrders = [];
 let allCatalogItems = [];
 let unsubscribeOrders = null;
 let unsubscribeCatalog = null;
+let unsubscribeSettings = null;
 let editingItemId = null;
 let pendingImageFile = null;
 
@@ -189,6 +201,10 @@ onAuthStateChanged(auth, async (user) => {
     unsubscribeCatalog();
     unsubscribeCatalog = null;
   }
+  if (unsubscribeSettings) {
+    unsubscribeSettings();
+    unsubscribeSettings = null;
+  }
 
   if (!user) {
     showScreen("login");
@@ -216,6 +232,7 @@ onAuthStateChanged(auth, async (user) => {
   showScreen("dashboard");
   subscribeOrders();
   subscribeCatalog();
+  subscribeSettings();
 });
 
 // ---------- Orders subscription ----------
@@ -616,6 +633,82 @@ itemForm.addEventListener("submit", async (e) => {
   } finally {
     itemSaveBtn.disabled = false;
     itemSaveBtn.textContent = originalLabel;
+  }
+});
+
+// ---------- Settings tab ----------
+function subscribeSettings() {
+  settingsLoading.classList.remove("hidden");
+  settingsForm.classList.add("hidden");
+
+  unsubscribeSettings = onSnapshot(
+    doc(db, "settings", "app"),
+    (snapshot) => {
+      settingsLoading.classList.add("hidden");
+      settingsForm.classList.remove("hidden");
+      const data = snapshot.exists() ? snapshot.data() : {};
+      settingsDeliveryFeeInput.value = data.deliveryFee ?? "";
+      renderTimeSlotRows(Array.isArray(data.timeSlots) ? data.timeSlots : []);
+    },
+    (error) => {
+      settingsLoading.textContent = `Failed to load settings: ${error.message}`;
+    }
+  );
+}
+
+function renderTimeSlotRows(slots) {
+  timeSlotsList.innerHTML = "";
+  const list = slots.length > 0 ? slots : [""];
+  for (const slot of list) {
+    timeSlotsList.appendChild(buildTimeSlotRow(slot));
+  }
+}
+
+function buildTimeSlotRow(value) {
+  const row = document.createElement("div");
+  row.className = "time-slot-row";
+  row.innerHTML = `
+    <input type="text" placeholder="e.g. 09:00 - 12:00" value="${escapeHtml(value)}" />
+    <button type="button" class="time-slot-remove-btn" aria-label="Remove">✕</button>
+  `;
+  row.querySelector(".time-slot-remove-btn").addEventListener("click", () => {
+    row.remove();
+    if (timeSlotsList.children.length === 0) {
+      timeSlotsList.appendChild(buildTimeSlotRow(""));
+    }
+  });
+  return row;
+}
+
+addTimeSlotBtn.addEventListener("click", () => {
+  timeSlotsList.appendChild(buildTimeSlotRow(""));
+});
+
+settingsForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  settingsFormError.classList.add("hidden");
+  settingsFormSuccess.classList.add("hidden");
+  settingsSaveBtn.disabled = true;
+  const originalLabel = settingsSaveBtn.textContent;
+  settingsSaveBtn.textContent = "Saving…";
+
+  try {
+    const deliveryFee = Number(settingsDeliveryFeeInput.value);
+    if (Number.isNaN(deliveryFee) || deliveryFee < 0) {
+      throw new Error("Enter a valid delivery fee.");
+    }
+    const timeSlots = Array.from(timeSlotsList.querySelectorAll("input[type='text']"))
+      .map((input) => input.value.trim())
+      .filter((v) => v.length > 0);
+
+    await setDoc(doc(db, "settings", "app"), { deliveryFee, timeSlots });
+    settingsFormSuccess.classList.remove("hidden");
+  } catch (error) {
+    settingsFormError.textContent = error.message;
+    settingsFormError.classList.remove("hidden");
+  } finally {
+    settingsSaveBtn.disabled = false;
+    settingsSaveBtn.textContent = originalLabel;
   }
 });
 

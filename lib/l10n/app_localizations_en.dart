@@ -162,6 +162,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidPhoneError => 'Please enter a valid phone number';
 
   @override
+  String get noTimeSlotsAvailable =>
+      'No pickup time slots are available right now. Please check back soon.';
+
+  @override
   String get orderSummaryTitle => 'Order Summary';
 
   @override

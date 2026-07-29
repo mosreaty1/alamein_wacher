@@ -42,5 +42,14 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow write: if isAdmin();
     }
+
+    // App-wide settings (delivery fee, pickup time slots), a single doc at
+    // settings/app, managed from the admin dashboard's Settings tab. Any
+    // signed-in customer can read it (needed to price orders and offer
+    // pickup slots in the app); only admins can change it.
+    match /settings/{document} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
   }
 }
