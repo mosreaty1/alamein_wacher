@@ -111,12 +111,13 @@ class _OrderCard extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppTheme.primary.withValues(alpha: 0.10),
+                  color: AppTheme.purpleSoft,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.local_laundry_service,
-                    color: AppTheme.primary),
+                child: Image.asset('assets/images/logo_colored.png'),
               ),
               const SizedBox(width: 12),
               Expanded(
