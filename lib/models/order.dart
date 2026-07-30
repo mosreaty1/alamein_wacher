@@ -87,6 +87,21 @@ class LaundryOrder {
 
   int get totalPieces => items.fold(0, (sum, i) => sum + i.quantity);
 
+  LaundryOrder copyWithStatus(OrderStatus status) => LaundryOrder(
+        id: id,
+        items: items,
+        pickupDetails: pickupDetails,
+        subtotal: subtotal,
+        deliveryFee: deliveryFee,
+        isExpress: isExpress,
+        expressFee: expressFee,
+        total: total,
+        createdAt: createdAt,
+        userId: userId,
+        userEmail: userEmail,
+        status: status,
+      );
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'items': items.map((e) => e.toJson()).toList(),

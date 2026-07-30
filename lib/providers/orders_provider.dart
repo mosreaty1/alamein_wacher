@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' as fb;
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +22,9 @@ class OrdersProvider extends ChangeNotifier {
 
   final List<LaundryOrder> _orders = [];
 
+  StreamSubscription<fb.User?>? _authSub;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _ordersSub;
+
   List<LaundryOrder> get orders =>
       List.unmodifiable(_orders.reversed);
 
@@ -31,6 +36,55 @@ class OrdersProvider extends ChangeNotifier {
       ..addAll(raw.map((s) => LaundryOrder.fromJson(
           jsonDecode(s) as Map<String, dynamic>)));
     notifyListeners();
+    _listenForStatusUpdates();
+  }
+
+  /// Keeps each order's status in sync with the admin dashboard: whenever an
+  /// admin changes an order's status in Firestore, that change is reflected
+  /// here live, without the customer needing to reopen or refresh the app.
+  void _listenForStatusUpdates() {
+    if (Firebase.apps.isEmpty) return;
+    _authSub = fb.FirebaseAuth.instance.authStateChanges().listen((user) {
+      _ordersSub?.cancel();
+      _ordersSub = null;
+      if (user == null) return;
+      _ordersSub = FirebaseFirestore.instance
+          .collection(_ordersCollection)
+          .where('userId', isEqualTo: user.uid)
+          .snapshots()
+          .listen(
+        _applyRemoteStatusChanges,
+        onError: (Object error) {
+          debugPrint('Order status listener failed: $error');
+        },
+      );
+    });
+  }
+
+  Future<void> _applyRemoteStatusChanges(
+    QuerySnapshot<Map<String, dynamic>> snapshot,
+  ) async {
+    var changed = false;
+    for (final change in snapshot.docChanges) {
+      final data = change.doc.data();
+      final statusName = data?['status'] as String?;
+      if (statusName == null) continue;
+      OrderStatus status;
+      try {
+        status = OrderStatus.values.byName(statusName);
+      } catch (_) {
+        continue;
+      }
+      final index = _orders.indexWhere((o) => o.id == change.doc.id);
+      if (index != -1 && _orders[index].status != status) {
+        _orders[index] = _orders[index].copyWithStatus(status);
+        changed = true;
+      }
+    }
+    if (changed) {
+      notifyListeners();
+      await _persist();
+    }
   }
 
   Future<LaundryOrder> placeOrder({
@@ -134,5 +188,12 @@ class OrdersProvider extends ChangeNotifier {
     } catch (error) {
       debugPrint('Failed to sync order ${order.id} to Firestore: $error');
     }
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    _ordersSub?.cancel();
+    super.dispose();
   }
 }

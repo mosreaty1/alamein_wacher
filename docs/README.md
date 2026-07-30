@@ -5,7 +5,11 @@ project (`wacher`). Four tabs:
 
 - **Orders** — live orders placed from the Flutter app: filter/search,
   update status, view/delete an order's full detail (including any photo
-  the customer attached to each item).
+  the customer attached to each item). Changing an order's status here
+  updates instantly in the customer's app too (no refresh needed — see
+  [Order status sync](#order-status-sync) below), and — if you've set up
+  the service account in the Notifications tab — sends that customer a
+  push notification about the change automatically.
 - **Catalog** — full control of what customers see in the app: add/edit/
   delete clothing items, their wash/iron prices, and a photo for each,
   or toggle one inactive without deleting it.
@@ -50,7 +54,9 @@ method — Google Sign-In — since that's a different audience; see step 1.)
    These rules:
    - only let a **signed-in customer** create an order, and only under
      their own `userId` (the Flutter app requires Google Sign-In),
-   - only let signed-in **admins** read, update, or delete orders,
+   - let a signed-in customer **read** *their own* orders (so the app can
+     reflect status changes live) and let admins read any order, but only
+     admins can **update** (change status) or **delete** one,
    - let any signed-in customer **read** the catalog (`catalog_items`)
      and app settings (`settings/app`), but only admins can write either,
    - let a signed-in user read/write *their own* `users/{uid}` profile
@@ -148,6 +154,25 @@ If this trade-off isn't one you want to make, use the **"Open Firebase
 Messaging →"** link in the same tab instead — sends the same way, zero
 setup, and Firebase's own admin credentials never leave Google's
 infrastructure.
+
+### Per-order status push notifications
+
+Separately from the broadcast-to-everyone Notifications tab above, changing
+an order's status dropdown in the Orders tab also sends a **one-to-one**
+push straight to that customer's device (e.g. "Order #A1B2C3D4 — Ready for
+Delivery / جاهز للتوصيل"), using the same service account already saved for
+the Notifications tab. If no service account is saved yet, or that
+customer's device hasn't registered a push token, the status still updates
+normally — the notification is just skipped silently, since the status
+change itself (not the push) is the part that matters.
+
+## Order status sync
+
+Changing an order's status here writes straight to Firestore, and the
+Flutter app listens for that live (a customer's own orders, matched by
+`userId`) — the order's status updates in their Orders History screen
+immediately, with no app restart or refresh needed. This uses the same
+Firestore listener pattern as the delivery fee/time slots/popup settings.
 
 ## Data model
 

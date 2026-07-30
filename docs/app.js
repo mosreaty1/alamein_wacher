@@ -56,6 +56,13 @@ const STATUS_LABELS = {
   delivered: "Delivered",
 };
 
+const STATUS_LABELS_AR = {
+  pending: "بانتظار الاستلام",
+  inProgress: "قيد التنفيذ",
+  ready: "جاهز للتوصيل",
+  delivered: "تم التوصيل",
+};
+
 const STATUS_ORDER = ["pending", "inProgress", "ready", "delivered"];
 
 // ---------- DOM refs ----------
@@ -374,6 +381,9 @@ function buildStatusSelect(order) {
     select.disabled = true;
     try {
       await updateDoc(doc(db, "orders", order.id), { status: newStatus });
+      sendStatusChangeNotification(order, newStatus).catch((error) => {
+        console.warn(`Status push notification not sent for order ${order.id}:`, error.message);
+      });
     } catch (error) {
       alert(`Failed to update status: ${error.message}`);
       select.value = order.status;
@@ -383,6 +393,25 @@ function buildStatusSelect(order) {
     }
   });
   return select;
+}
+
+// Best-effort: notify the customer who placed this order that its status
+// changed. Silently does nothing if no service account is configured in
+// this browser yet, or the customer's device has no saved push token —
+// the status change itself already succeeded either way.
+async function sendStatusChangeNotification(order, newStatus) {
+  const sa = loadServiceAccount();
+  if (!isValidServiceAccount(sa) || !order.userId) return;
+
+  const userSnap = await getDoc(doc(db, "users", order.userId));
+  const token = userSnap.exists() ? userSnap.data().fcmToken : null;
+  if (!token) return;
+
+  const title = `Order #${order.id}`;
+  const body = `${STATUS_LABELS[newStatus]} / ${STATUS_LABELS_AR[newStatus]}`;
+
+  const accessToken = await getOAuthToken(sa);
+  await sendFCMv1(sa, accessToken, { token }, { title, body });
 }
 
 function itemDisplayName(item) {
@@ -883,8 +912,8 @@ async function getOAuthToken(sa) {
   return (await resp.json()).access_token;
 }
 
-async function sendFCMv1ToTopic(sa, accessToken, { title, body, link, imageUrl }) {
-  const message = { topic: "all_users", notification: { title, body } };
+async function sendFCMv1(sa, accessToken, target, { title, body, link, imageUrl } = {}) {
+  const message = { ...target, notification: { title, body } };
   if (imageUrl) message.notification.image = imageUrl;
   if (link) message.data = { link };
   const resp = await fetch(
@@ -950,7 +979,7 @@ notificationForm.addEventListener("submit", async (e) => {
     }
 
     const accessToken = await getOAuthToken(sa);
-    await sendFCMv1ToTopic(sa, accessToken, { title, body, link, imageUrl });
+    await sendFCMv1(sa, accessToken, { topic: "all_users" }, { title, body, link, imageUrl });
 
     notificationForm.reset();
     pendingNotificationImageFile = null;
