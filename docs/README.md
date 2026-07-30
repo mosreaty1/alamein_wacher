@@ -166,9 +166,14 @@ app behind the notice, regardless of what screen the customer is on;
 turning it off immediately restores normal use.
 
 Customer profiles live in `users/{uid}`:
-`{ uid, email, fullName, phone, address, city, photoUrl, updatedAt }`.
+`{ uid, email, fullName, phone, address, city, photoUrl, updatedAt, fcmToken }`.
 `address`/`city` are written automatically after each order so the next
 order's pickup form is prefilled — customers can still edit them per order.
+`fcmToken` is the device's current push token, saved automatically on
+sign-in (no rule change needed — it's just another field in a doc the
+owner can already write). Nothing reads it yet; it's there for a future
+server-side sender that wants to target one specific customer instead of
+just the "all_users" topic.
 
 `items[].photoUrls` on an order is a snapshot at order time (Storage path
 `order_photos/{userId}/{orderId}/{itemId}_{index}.jpg`, one required photo

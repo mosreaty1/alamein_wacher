@@ -1,5 +1,4 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -15,6 +14,7 @@ import 'providers/orders_provider.dart';
 import 'providers/settings_provider.dart';
 import 'screens/app_popup_screen.dart';
 import 'screens/splash_screen.dart';
+import 'services/fcm_service.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -32,16 +32,10 @@ Future<void> main() async {
   }
 
   // Push notifications (Firebase Cloud Messaging, sent from the Firebase
-  // Console targeting the "all_users" topic — see docs/README.md). Every
-  // device subscribes to that topic so the admin doesn't need to manage
-  // individual device tokens. Mobile-only, and must never block startup.
+  // Console targeting the "all_users" topic — see docs/README.md).
+  // Mobile-only, and must never block startup.
   if (!kIsWeb) {
-    try {
-      await FirebaseMessaging.instance.requestPermission();
-      await FirebaseMessaging.instance.subscribeToTopic('all_users');
-    } catch (error, stackTrace) {
-      debugPrint('FirebaseMessaging setup failed: $error\n$stackTrace');
-    }
+    await FCMService.initialize();
   }
 
   await initializeDateFormatting('en');

@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../models/user_profile.dart';
+import '../services/fcm_service.dart';
 
 class AuthProvider extends ChangeNotifier {
   static const _usersCollection = 'users';
@@ -52,6 +53,9 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
     if (user != null) {
       await _loadProfile(user);
+      if (!kIsWeb) {
+        unawaited(FCMService.refreshToken());
+      }
     }
   }
 
