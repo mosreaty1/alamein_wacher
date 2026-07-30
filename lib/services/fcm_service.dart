@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -52,10 +54,25 @@ class FCMService {
 
   /// FCM only auto-displays a system notification when the app is
   /// backgrounded/closed — while it's open, we have to show it ourselves.
-  static void _showForegroundNotification(RemoteMessage message) {
+  static Future<void> _showForegroundNotification(RemoteMessage message) async {
     final notification = message.notification;
     if (notification == null) return;
-    _localNotifications.show(
+
+    StyleInformation? style;
+    final imageUrl = notification.android?.imageUrl;
+    if (imageUrl != null) {
+      final imageBytes = await _downloadImage(imageUrl);
+      if (imageBytes != null) {
+        style = BigPictureStyleInformation(
+          ByteArrayAndroidBitmap(imageBytes),
+          largeIcon: ByteArrayAndroidBitmap(imageBytes),
+          contentTitle: notification.title,
+          summaryText: notification.body,
+        );
+      }
+    }
+
+    await _localNotifications.show(
       id: notification.hashCode,
       title: notification.title,
       body: notification.body,
@@ -67,9 +84,24 @@ class FCMService {
           importance: Importance.high,
           priority: Priority.high,
           icon: '@mipmap/ic_launcher',
+          styleInformation: style,
         ),
       ),
     );
+  }
+
+  static Future<Uint8List?> _downloadImage(String url) async {
+    try {
+      final client = HttpClient();
+      final request = await client.getUrl(Uri.parse(url));
+      final response = await request.close();
+      final bytes = await consolidateHttpClientResponseBytes(response);
+      client.close();
+      return bytes;
+    } catch (error) {
+      debugPrint('FCMService._downloadImage failed: $error');
+      return null;
+    }
   }
 
   /// Saves this device's push token to the signed-in user's profile so a

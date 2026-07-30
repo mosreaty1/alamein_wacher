@@ -10,9 +10,9 @@ project (`wacher`). Four tabs:
   delete clothing items, their wash/iron prices, and a photo for each,
   or toggle one inactive without deleting it.
 - **Notifications** — send a real push notification (title, message,
-  optional link) to every device with the app installed, directly from
-  this page. Needs a Firebase service account pasted in once per browser
-  first — see
+  optional link, optional image) to every device with the app installed,
+  directly from this page. Needs a Firebase service account pasted in once
+  per browser first — see
   [Push notifications](#push-notifications-firebase-cloud-messaging) below;
   until then this tab shows a link to send manually via Firebase Console
   instead.
@@ -61,8 +61,10 @@ method — Google Sign-In — since that's a different audience; see step 1.)
 6. **Deploy the Storage security rules** — Storage → Rules → paste the
    contents of [`storage.rules`](./storage.rules) → Publish. These let
    any signed-in customer view catalog photos, only admins upload/replace
-   them, and a customer can only upload an order-item photo into their
-   own folder (visible to them and to admins).
+   them, a customer can only upload an order-item photo into their own
+   folder (visible to them and to admins), and only admins upload
+   notification images (publicly readable, since FCM's servers — not a
+   signed-in user — fetch that URL to render the image).
 7. **Add that email as an admin** — Firestore Database → Data → start a
    collection named `admins` → create a document whose **document ID is
    the email you used in step 2, lowercase** (e.g. `you@example.com`) →

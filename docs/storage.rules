@@ -25,5 +25,13 @@ service firebase.storage {
       allow read: if request.auth != null &&
         (request.auth.uid == userId || isAdmin());
     }
+
+    // Images attached to push notifications (uploaded from the admin
+    // dashboard's Notifications tab). Anyone can view (needed for the
+    // notification image to render on-device); only admins can upload.
+    match /notification_images/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
   }
 }

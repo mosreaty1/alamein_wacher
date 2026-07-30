@@ -103,6 +103,8 @@ const notificationForm = document.getElementById("notification-form");
 const notificationTitleInput = document.getElementById("notification-title");
 const notificationBodyInput = document.getElementById("notification-body");
 const notificationLinkInput = document.getElementById("notification-link");
+const notificationImageInput = document.getElementById("notification-image-input");
+const notificationImagePreview = document.getElementById("notification-image-preview");
 const notificationSendBtn = document.getElementById("notification-send-btn");
 const notificationFormError = document.getElementById("notification-form-error");
 const notificationFormSuccess = document.getElementById("notification-form-success");
@@ -150,6 +152,7 @@ let unsubscribeCatalog = null;
 let unsubscribeSettings = null;
 let editingItemId = null;
 let pendingImageFile = null;
+let pendingNotificationImageFile = null;
 
 // ---------- Screen switching ----------
 function showScreen(name) {
@@ -880,8 +883,9 @@ async function getOAuthToken(sa) {
   return (await resp.json()).access_token;
 }
 
-async function sendFCMv1ToTopic(sa, accessToken, { title, body, link }) {
+async function sendFCMv1ToTopic(sa, accessToken, { title, body, link, imageUrl }) {
   const message = { topic: "all_users", notification: { title, body } };
+  if (imageUrl) message.notification.image = imageUrl;
   if (link) message.data = { link };
   const resp = await fetch(
     `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`,
@@ -899,6 +903,18 @@ async function sendFCMv1ToTopic(sa, accessToken, { title, body, link }) {
   }
   return resp.json();
 }
+
+notificationImageInput.addEventListener("change", () => {
+  const file = notificationImageInput.files && notificationImageInput.files[0];
+  if (!file) return;
+  pendingNotificationImageFile = file;
+  const reader = new FileReader();
+  reader.onload = () => {
+    notificationImagePreview.src = reader.result;
+    notificationImagePreview.classList.remove("hidden");
+  };
+  reader.readAsDataURL(file);
+});
 
 notificationForm.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -924,10 +940,22 @@ notificationForm.addEventListener("submit", async (e) => {
       throw new Error("Link must start with http:// or https://");
     }
 
+    let imageUrl = "";
+    if (pendingNotificationImageFile) {
+      const imageRef = ref(storage, `notification_images/${Date.now()}.jpg`);
+      await uploadBytes(imageRef, pendingNotificationImageFile, {
+        contentType: pendingNotificationImageFile.type || "image/jpeg",
+      });
+      imageUrl = await getDownloadURL(imageRef);
+    }
+
     const accessToken = await getOAuthToken(sa);
-    await sendFCMv1ToTopic(sa, accessToken, { title, body, link });
+    await sendFCMv1ToTopic(sa, accessToken, { title, body, link, imageUrl });
 
     notificationForm.reset();
+    pendingNotificationImageFile = null;
+    notificationImagePreview.classList.add("hidden");
+    notificationImagePreview.src = "";
     notificationFormSuccess.classList.remove("hidden");
   } catch (error) {
     notificationFormError.textContent = error.message;

@@ -200,6 +200,11 @@
             <label for="notification-link">Link to open when tapped (optional)</label>
             <input type="url" id="notification-link" placeholder="https://..." />
           </div>
+          <div class="form-row">
+            <label for="notification-image-input">Image (optional)</label>
+            <input type="file" id="notification-image-input" accept="image/*" />
+            <img id="notification-image-preview" class="hidden" style="max-width:220px; margin-top:8px; border-radius:8px;" alt="" />
+          </div>
         </div>
 
         <p id="notification-form-error" class="error-text hidden"></p>
