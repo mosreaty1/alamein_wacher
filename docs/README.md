@@ -9,10 +9,12 @@ project (`wacher`). Four tabs:
 - **Catalog** — full control of what customers see in the app: add/edit/
   delete clothing items, their wash/iron prices, and a photo for each,
   or toggle one inactive without deleting it.
-- **Notifications** — a shortcut and instructions for sending a real push
-  notification (title, message, optional link) to every device with the
-  app installed, via Firebase's own Messaging composer — see
-  [Push notifications](#push-notifications-firebase-cloud-messaging) below.
+- **Notifications** — send a real push notification (title, message,
+  optional link) to every device with the app installed, directly from
+  this page. Needs a one-time Cloud Function deploy first — see
+  [Push notifications](#push-notifications-firebase-cloud-messaging) below;
+  until then this tab shows a link to send manually via Firebase Console
+  instead.
 - **Settings** — the delivery fee, pickup time slots, and the app popup
   (see below). Like the catalog, there's no built-in default: until you
   save something here, the app has no delivery fee set (defaults to 0)
@@ -92,29 +94,56 @@ is enforced by the security rules above, not by hiding this file).
 
 ## Push notifications (Firebase Cloud Messaging)
 
-Push is 100% Firebase — no third-party service, no extra account, nothing
-to paste into any config file. The Flutter app already has Firebase fully
-set up (`firebase_options.dart`/`google-services.json`), so
-`firebase_messaging` works the moment it's added: on startup the app
-requests notification permission and subscribes every device to the
-Firebase Cloud Messaging topic `all_users`.
+Push is 100% Firebase — no third-party service. The Flutter app already
+receives it out of the box (subscribes every device to the FCM topic
+`all_users` on startup, via `firebase_messaging`). **Sending** from the
+Notifications tab needs one small piece of server-side code first — a
+Cloud Function that holds the credentials needed to call Firebase's
+messaging API, since those can't be safely embedded in a public static
+site. You deploy it once, entirely through a website (no CLI, no
+terminal).
 
-**To send one:** open the Notifications tab and click through to
-Firebase's own **Messaging** composer (Firebase Console → Engage →
-Messaging → New campaign → Notifications), write a title/message, target
-**Topic** → `all_users`, and publish. It arrives on every device within
-seconds, in the system notification tray, even if the app is closed —
-built into the Firebase project you already have, nothing to install or
-deploy.
+**Until you deploy it**, the Notifications tab shows a link to send
+manually via Firebase Console instead — so notifications work from day
+one either way.
 
-**Why there's no send-from-dashboard button:** doing that securely
-requires a server holding Firebase admin credentials (e.g. a Cloud
-Function) to call the Cloud Messaging API on the dashboard's behalf —
-those credentials grant broad control over the whole Firebase project and
-can't be safely embedded in a public static site like this one, unlike a
-scoped push-only key from a dedicated push service. Sending via the
-Firebase Console avoids that risk entirely while staying Firebase-only
-and requiring zero deploys.
+### One-time setup (deploy via Google Cloud Console, no CLI)
+
+1. Make sure this Firebase project is on the **Blaze** (pay-as-you-go)
+   plan — Firebase Console → bottom-left **Upgrade**. Cloud Functions
+   require it, but this function's usage will stay within the free
+   monthly quota unless you're sending a huge volume of notifications.
+2. Go to [Google Cloud Console → Cloud Functions](https://console.cloud.google.com/functions)
+   for this project (make sure the project selector at the top says
+   `wacher`) → **Create Function**.
+3. Environment: **2nd gen**. Trigger type: **HTTPS**. Authentication:
+   **Allow unauthenticated invocations** (the function checks its own
+   secret internally — see below — since the dashboard calls it directly
+   without a Google login). Region: pick one close to you. Click **Next**.
+4. Runtime: **Node.js 20** (or newer). Entry point: `sendNotification`.
+   Source: **Inline Editor**.
+5. Replace the editor's `index.js` with the contents of this repo's
+   [`functions/index.js`](../functions/index.js), and `package.json` with
+   [`functions/package.json`](../functions/package.json).
+6. Under **Runtime, build, connections and security settings** → Runtime
+   environment variables → add `SEND_SECRET` = a long random string you
+   make up (this is what stops randoms from calling your function — treat
+   it like a password).
+7. Click **Deploy**. Wait for the green checkmark (a minute or two).
+8. Copy the function's **URL** (shown at the top of its details page,
+   looks like `https://REGION-PROJECT.cloudfunctions.net/sendNotification`).
+9. Open `docs/notification-config.js` and paste in that URL
+   (`functionUrl`) and the same random string from step 6
+   (`sharedSecret`). Save, commit, push (or just edit it directly on
+   GitHub) — the Notifications tab picks it up on next page load, no
+   rebuild needed.
+
+**⚠️ Security note:** `sharedSecret` is visible to anyone who views this
+page's source (same trade-off as any client-side value on a static
+site) — but it's scoped narrowly: it can only trigger a send to the
+`all_users` topic, nothing else (it can't read or change any app data,
+unlike a full Firebase admin credential). Rotate it any time by changing
+both this file and the function's `SEND_SECRET` environment variable.
 
 ## Data model
 

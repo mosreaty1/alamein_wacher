@@ -1,0 +1,8 @@
+{
+  "name": "alamein-laundry-send-notification",
+  "description": "Cloud Function that sends a push notification to the app's all_users FCM topic, called from the admin dashboard's Notifications tab.",
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^12.0.0"
+  }
+}

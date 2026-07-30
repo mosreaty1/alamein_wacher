@@ -26,6 +26,7 @@ import {
   getDownloadURL,
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-storage.js";
 import { firebaseConfig } from "./firebase-config.js";
+import { notificationConfig } from "./notification-config.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -98,6 +99,15 @@ const catalogGrid = document.getElementById("catalog-grid");
 const catalogLoading = document.getElementById("catalog-loading");
 const catalogEmpty = document.getElementById("catalog-empty");
 const addItemBtn = document.getElementById("add-item-btn");
+
+const notificationForm = document.getElementById("notification-form");
+const notificationTitleInput = document.getElementById("notification-title");
+const notificationBodyInput = document.getElementById("notification-body");
+const notificationLinkInput = document.getElementById("notification-link");
+const notificationSendBtn = document.getElementById("notification-send-btn");
+const notificationFormError = document.getElementById("notification-form-error");
+const notificationFormSuccess = document.getElementById("notification-form-success");
+const notificationNotConfigured = document.getElementById("notification-not-configured");
 
 const settingsForm = document.getElementById("settings-form");
 const settingsLoading = document.getElementById("settings-loading");
@@ -750,6 +760,61 @@ settingsForm.addEventListener("submit", async (e) => {
   } finally {
     settingsSaveBtn.disabled = false;
     settingsSaveBtn.textContent = originalLabel;
+  }
+});
+
+// ---------- Notifications tab ----------
+const isSendConfigured =
+  notificationConfig.functionUrl &&
+  notificationConfig.sharedSecret &&
+  !notificationConfig.functionUrl.startsWith("REPLACE_WITH_") &&
+  !notificationConfig.sharedSecret.startsWith("REPLACE_WITH_");
+
+if (!isSendConfigured) {
+  notificationForm.classList.add("hidden");
+  notificationNotConfigured.classList.remove("hidden");
+}
+
+notificationForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  notificationFormError.classList.add("hidden");
+  notificationFormSuccess.classList.add("hidden");
+  notificationSendBtn.disabled = true;
+  const originalLabel = notificationSendBtn.textContent;
+  notificationSendBtn.textContent = "Sending…";
+
+  try {
+    const title = notificationTitleInput.value.trim();
+    const body = notificationBodyInput.value.trim();
+    const link = notificationLinkInput.value.trim();
+    if (!title || !body) {
+      throw new Error("Enter a title and a message.");
+    }
+    if (link && !/^https?:\/\//i.test(link)) {
+      throw new Error("Link must start with http:// or https://");
+    }
+
+    const response = await fetch(notificationConfig.functionUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Send-Secret": notificationConfig.sharedSecret,
+      },
+      body: JSON.stringify({ title, body, link }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(result.error || `Failed to send (${response.status}).`);
+    }
+
+    notificationForm.reset();
+    notificationFormSuccess.classList.remove("hidden");
+  } catch (error) {
+    notificationFormError.textContent = error.message;
+    notificationFormError.classList.remove("hidden");
+  } finally {
+    notificationSendBtn.disabled = false;
+    notificationSendBtn.textContent = originalLabel;
   }
 });
 
