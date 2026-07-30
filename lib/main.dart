@@ -1,10 +1,13 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
+import 'onesignal_config.dart';
 import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/catalog_provider.dart';
@@ -27,6 +30,18 @@ Future<void> main() async {
     // be reached (no network, misconfigured project, etc.) — order sync to
     // Firestore is best-effort, not a hard requirement to launch.
     debugPrint('Firebase.initializeApp failed: $error\n$stackTrace');
+  }
+
+  // Push notifications (sent from the admin dashboard). Mobile-only — the
+  // web build (used for local previews) doesn't need this, and a bad/unset
+  // App ID must never block the app from starting.
+  if (!kIsWeb && oneSignalAppId != 'REPLACE_WITH_YOUR_ONESIGNAL_APP_ID') {
+    try {
+      OneSignal.initialize(oneSignalAppId);
+      OneSignal.Notifications.requestPermission(true);
+    } catch (error, stackTrace) {
+      debugPrint('OneSignal.initialize failed: $error\n$stackTrace');
+    }
   }
 
   await initializeDateFormatting('en');

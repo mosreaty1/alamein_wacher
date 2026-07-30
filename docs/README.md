@@ -1,7 +1,7 @@
 # Alamein Laundry — Admin Dashboard
 
 A static (no build step) admin dashboard for the Alamein Laundry Firebase
-project (`wacher`). Three tabs:
+project (`wacher`). Four tabs:
 
 - **Orders** — live orders placed from the Flutter app: filter/search,
   update status, view/delete an order's full detail (including any photo
@@ -9,12 +9,16 @@ project (`wacher`). Three tabs:
 - **Catalog** — full control of what customers see in the app: add/edit/
   delete clothing items, their wash/iron prices, and a photo for each,
   or toggle one inactive without deleting it.
-- **Settings** — the delivery fee and the list of pickup time slots
-  customers can choose from. Like the catalog, there's no built-in
-  default: until you save something here, the app has no delivery fee
-  set (defaults to 0) and no pickup times to offer (checkout is blocked
-  with a "no pickup time slots available" message until you add at
-  least one).
+- **Notifications** — send a real push notification (title, message, and
+  an optional link) to every device with the app installed. Requires a
+  one-time OneSignal setup — see [Push notifications](#push-notifications-onesignal)
+  below; until configured, this tab shows a "not set up" message instead
+  of the form.
+- **Settings** — the delivery fee, pickup time slots, and the app popup
+  (see below). Like the catalog, there's no built-in default: until you
+  save something here, the app has no delivery fee set (defaults to 0)
+  and no pickup times to offer (checkout is blocked with a "no pickup
+  time slots available" message until you add at least one).
 
 Gated behind email/password sign-in, restricted to an email allowlist
 stored in Firestore. (The Flutter *customer* app uses a separate sign-in
@@ -83,9 +87,52 @@ This folder is meant to be served as-is (`docs/` on the default branch):
 3. Branch: your default branch, folder **`/docs`**.
 4. Save. GitHub will publish at `https://<user>.github.io/<repo>/`.
 
-No build step, no secrets to inject — `firebase-config.js` already has the
-project's public web config (Firebase web API keys are not secret; access
-is enforced by the security rules above, not by hiding this file).
+No build step — `firebase-config.js` already has the project's public web
+config (Firebase web API keys are not secret; access is enforced by the
+security rules above, not by hiding this file). `onesignal-config.js` is
+different — see the warning in the next section before filling it in.
+
+## Push notifications (OneSignal)
+
+The Notifications tab sends real push notifications (they show up in the
+phone's notification tray even if the app isn't open) via
+[OneSignal](https://onesignal.com), a free third-party push service. This
+avoids needing a server: the dashboard calls OneSignal's API directly from
+the browser. That convenience has a real trade-off — read the warning
+below before setting this up.
+
+**One-time setup:**
+
+1. Create a free account at [onesignal.com](https://onesignal.com) and
+   create a new app (any name, e.g. "Alamein Laundry").
+2. When asked for a platform, choose **Google Android (FCM)** and link it
+   to this project's Firebase Cloud Messaging credentials: in the
+   [Firebase Console](https://console.firebase.google.com) → Project
+   Settings → **Cloud Messaging** tab, copy the **Sender ID**, and (if
+   OneSignal asks for it) generate/copy a **Server key** from the same
+   page — paste both into OneSignal's setup wizard.
+3. In OneSignal → your app → **Settings → Keys & IDs**, copy the
+   **OneSignal App ID** and the **REST API Key**.
+4. Paste the App ID into `lib/onesignal_config.dart` (`oneSignalAppId`) —
+   this is what lets the Flutter app *receive* pushes.
+5. Paste both values into `docs/onesignal-config.js` (`appId` and
+   `restApiKey`) — this is what lets the dashboard *send* pushes.
+6. Rebuild and reinstall the app (a new push subscription needs the app
+   to actually run once with the App ID configured) — see the APK build
+   notes. The Notifications tab works as soon as you save step 5 and
+   reload the dashboard; no rebuild needed on the dashboard side.
+
+**⚠️ Security trade-off:** `docs/onesignal-config.js`'s `restApiKey` is a
+real secret, and this is a static site with no backend to hide it behind
+— anyone who views this file's source (which anyone can, it's public on
+GitHub Pages) can use it to send push notifications to every device with
+the app installed, same as you could from the dashboard. Signing in as
+admin only hides the *button* in the UI, not the *key* in the JS file. If
+that's ever exploited: rotate the REST API Key in OneSignal → Settings →
+Keys & IDs, and check OneSignal's delivery history for anything you
+didn't send. The only way to fully close this gap is to move sending
+behind a real server (e.g. a Cloud Function) instead of calling OneSignal
+directly from the browser.
 
 ## Data model
 

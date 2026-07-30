@@ -40,3 +40,10 @@ production release, rebuild with your own signing key:
 ```bash
 flutter build apk --release
 ```
+
+## Push notifications require a OneSignal App ID
+
+This build only receives push notifications sent from the admin
+dashboard's Notifications tab if `lib/onesignal_config.dart` had a real
+OneSignal App ID set *before* this APK was built — see "Push
+notifications (OneSignal)" in `docs/README.md` for the one-time setup.

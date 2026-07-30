@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
 
 import '../models/user_profile.dart';
 
@@ -52,6 +53,23 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
     if (user != null) {
       await _loadProfile(user);
+    }
+    _syncPushIdentity(user);
+  }
+
+  /// Tags this device's push subscription with the signed-in user's uid (or
+  /// clears it on sign-out) so notifications can be targeted per-user later.
+  /// Best-effort: push works fine even if this fails.
+  void _syncPushIdentity(fb.User? user) {
+    if (kIsWeb) return;
+    try {
+      if (user != null) {
+        OneSignal.login(user.uid);
+      } else {
+        OneSignal.logout();
+      }
+    } catch (error) {
+      debugPrint('Failed to sync push identity: $error');
     }
   }
 
