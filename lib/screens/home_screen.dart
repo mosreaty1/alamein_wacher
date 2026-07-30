@@ -87,12 +87,8 @@ class HomeScreen extends StatelessWidget {
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     onPressed: () => _startOrder(context),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.purple,
-                      foregroundColor: Colors.white,
-                    ),
                     icon: Image.asset(
-                      'assets/images/logo_white.png',
+                      'assets/images/logo_colored.png',
                       width: 20,
                       height: 20,
                     ),

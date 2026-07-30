@@ -224,11 +224,13 @@ class _BottomBar extends StatelessWidget {
                       );
                     },
               style: ElevatedButton.styleFrom(
-                backgroundColor: canContinue
-                    ? AppTheme.primary
-                    : Colors.grey.shade300,
+                backgroundColor: Colors.white,
                 foregroundColor:
-                    canContinue ? Colors.white : Colors.grey.shade600,
+                    canContinue ? AppTheme.primary : Colors.grey.shade600,
+                side: BorderSide(
+                  color: canContinue ? AppTheme.primary : Colors.grey.shade300,
+                  width: 1.5,
+                ),
                 padding: const EdgeInsets.symmetric(
                     horizontal: 28, vertical: 16),
               ),

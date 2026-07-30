@@ -214,7 +214,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation(Colors.white),
+                        valueColor: AlwaysStoppedAnimation(AppTheme.primary),
                       ),
                     )
                   : Text(l10n.placeOrder),
