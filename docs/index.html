@@ -184,6 +184,26 @@
           <button type="button" id="add-time-slot-btn" class="btn btn-secondary btn-sm">+ Add time slot</button>
         </div>
 
+        <div class="settings-card">
+          <p class="modal-section-title">App Popup</p>
+          <p class="section-subtitle" style="margin:-4px 0 10px">Turn this on to block the entire app behind a full-screen notice (maintenance, announcement, forced update, etc.) with your logo, a message, and an optional button that opens a link. Takes effect immediately for everyone using the app.</p>
+          <div class="checkbox-row">
+            <label><input type="checkbox" id="popup-enabled" /> Show popup (blocks the app)</label>
+          </div>
+          <div class="form-row">
+            <label for="popup-text">Message (shown under the logo)</label>
+            <textarea id="popup-text" rows="3" placeholder="e.g. We're down for maintenance, back soon!"></textarea>
+          </div>
+          <div class="form-row">
+            <label for="popup-button-text">Button text (optional)</label>
+            <input type="text" id="popup-button-text" placeholder="e.g. Contact us on WhatsApp" />
+          </div>
+          <div class="form-row">
+            <label for="popup-button-link">Button link (optional)</label>
+            <input type="url" id="popup-button-link" placeholder="https://..." />
+          </div>
+        </div>
+
         <p id="settings-form-error" class="error-text hidden"></p>
         <p id="settings-form-success" class="success-text hidden">Settings saved.</p>
         <button type="submit" id="settings-save-btn" class="btn btn-primary">Save Settings</button>

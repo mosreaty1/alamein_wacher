@@ -23,6 +23,10 @@ class SettingsProvider extends ChangeNotifier {
   double get deliveryFee => _settings?.deliveryFee ?? 0;
   double get expressFee => _settings?.expressFee ?? 0;
   List<String> get timeSlots => _settings?.timeSlots ?? const [];
+  bool get popupEnabled => _settings?.popupEnabled ?? false;
+  String get popupText => _settings?.popupText ?? '';
+  String get popupButtonText => _settings?.popupButtonText ?? '';
+  String get popupButtonLink => _settings?.popupButtonLink ?? '';
 
   Future<void> initialize() async {
     await _loadCache();

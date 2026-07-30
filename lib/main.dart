@@ -11,6 +11,7 @@ import 'providers/catalog_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/orders_provider.dart';
 import 'providers/settings_provider.dart';
+import 'screens/app_popup_screen.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -87,6 +88,13 @@ class AlameinLaundryApp extends StatelessWidget {
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             home: const SplashScreen(),
+            builder: (context, child) {
+              final settings = context.watch<SettingsProvider>();
+              if (settings.popupEnabled) {
+                return const AppPopupScreen();
+              }
+              return child!;
+            },
           );
         },
       ),

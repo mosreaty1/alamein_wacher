@@ -102,6 +102,10 @@ const settingsForm = document.getElementById("settings-form");
 const settingsLoading = document.getElementById("settings-loading");
 const settingsDeliveryFeeInput = document.getElementById("settings-delivery-fee");
 const settingsExpressFeeInput = document.getElementById("settings-express-fee");
+const popupEnabledInput = document.getElementById("popup-enabled");
+const popupTextInput = document.getElementById("popup-text");
+const popupButtonTextInput = document.getElementById("popup-button-text");
+const popupButtonLinkInput = document.getElementById("popup-button-link");
 const timeSlotsList = document.getElementById("time-slots-list");
 const addTimeSlotBtn = document.getElementById("add-time-slot-btn");
 const settingsSaveBtn = document.getElementById("settings-save-btn");
@@ -660,6 +664,10 @@ function subscribeSettings() {
       const data = snapshot.exists() ? snapshot.data() : {};
       settingsDeliveryFeeInput.value = data.deliveryFee ?? "";
       settingsExpressFeeInput.value = data.expressFee ?? "";
+      popupEnabledInput.checked = Boolean(data.popupEnabled);
+      popupTextInput.value = data.popupText ?? "";
+      popupButtonTextInput.value = data.popupButtonText ?? "";
+      popupButtonLinkInput.value = data.popupButtonLink ?? "";
       renderTimeSlotRows(Array.isArray(data.timeSlots) ? data.timeSlots : []);
     },
     (error) => {
@@ -717,7 +725,23 @@ settingsForm.addEventListener("submit", async (e) => {
       .map((input) => input.value.trim())
       .filter((v) => v.length > 0);
 
-    await setDoc(doc(db, "settings", "app"), { deliveryFee, expressFee, timeSlots });
+    const popupEnabled = popupEnabledInput.checked;
+    const popupText = popupTextInput.value.trim();
+    const popupButtonText = popupButtonTextInput.value.trim();
+    const popupButtonLink = popupButtonLinkInput.value.trim();
+    if (popupButtonLink && !/^https?:\/\//i.test(popupButtonLink)) {
+      throw new Error("Popup button link must start with http:// or https://");
+    }
+
+    await setDoc(doc(db, "settings", "app"), {
+      deliveryFee,
+      expressFee,
+      timeSlots,
+      popupEnabled,
+      popupText,
+      popupButtonText,
+      popupButtonLink,
+    });
     settingsFormSuccess.classList.remove("hidden");
   } catch (error) {
     settingsFormError.textContent = error.message;

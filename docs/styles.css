@@ -638,12 +638,19 @@ tbody tr:hover {
 .form-row input[type="text"],
 .form-row input[type="number"],
 .form-row input[type="email"],
-.form-row input[type="password"] {
+.form-row input[type="password"],
+.form-row input[type="url"],
+.form-row textarea {
   width: 100%;
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--border);
   font-size: 14px;
+  font-family: inherit;
+}
+
+.form-row textarea {
+  resize: vertical;
 }
 
 .form-row-split {

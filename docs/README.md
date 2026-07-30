@@ -124,7 +124,17 @@ settings/app
   deliveryFee: number
   expressFee: number    (surcharge charged when a customer opts into 12-hour express delivery)
   timeSlots: string[]   (e.g. ["09:00 - 12:00", "12:00 - 16:00"])
+  popupEnabled: boolean      (when true, blocks the entire app behind a full-screen notice)
+  popupText: string          (message shown under the logo)
+  popupButtonText: string    (optional button label)
+  popupButtonLink: string    (optional URL the button opens, must be http(s))
 ```
+
+The app popup takes effect live (via the same Firestore listener that
+powers the delivery fee/time slots) — no app restart or new build needed.
+Turning `popupEnabled` on immediately blocks every open instance of the
+app behind the notice, regardless of what screen the customer is on;
+turning it off immediately restores normal use.
 
 Customer profiles live in `users/{uid}`:
 `{ uid, email, fullName, phone, address, city, photoUrl, updatedAt }`.
