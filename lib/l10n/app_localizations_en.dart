@@ -265,13 +265,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutDesc =>
-      'Alamein Laundry is a demo laundry pickup, wash, iron & delivery ordering app.';
+      'Alamein Laundry connects you with a professional pickup, wash, iron, and delivery service — right from your phone. Schedule a pickup in a few taps, track every order in real time from pickup to delivery, and get your clothes back fresh, clean, and neatly folded.';
 
   @override
   String get settingsVersion => 'Version';
 
   @override
   String get settingsContact => 'Contact & Support';
+
+  @override
+  String get settingsContactWhatsapp => 'WhatsApp';
+
+  @override
+  String get settingsContactCall => 'Call us';
+
+  @override
+  String get settingsContactFacebook => 'Facebook';
+
+  @override
+  String get settingsContactUnavailable =>
+      'No support contact info has been set up yet.';
+
+  @override
+  String get settingsContactLaunchError =>
+      'Couldn\'t open that. Please try again.';
 
   @override
   String get commonCancel => 'Cancel';

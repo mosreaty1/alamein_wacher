@@ -10,6 +10,12 @@ class AppSettings {
   final String popupButtonText;
   final String popupButtonLink;
 
+  /// Support contact info, all optional and admin-managed. Empty means "not
+  /// set" — the app hides that particular contact option entirely.
+  final String supportWhatsapp;
+  final String supportCallNumber;
+  final String supportFacebookUrl;
+
   const AppSettings({
     required this.deliveryFee,
     required this.expressFee,
@@ -18,6 +24,9 @@ class AppSettings {
     this.popupText = '',
     this.popupButtonText = '',
     this.popupButtonLink = '',
+    this.supportWhatsapp = '',
+    this.supportCallNumber = '',
+    this.supportFacebookUrl = '',
   });
 
   Map<String, dynamic> toJson() => {
@@ -28,6 +37,9 @@ class AppSettings {
         'popupText': popupText,
         'popupButtonText': popupButtonText,
         'popupButtonLink': popupButtonLink,
+        'supportWhatsapp': supportWhatsapp,
+        'supportCallNumber': supportCallNumber,
+        'supportFacebookUrl': supportFacebookUrl,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -43,6 +55,9 @@ class AppSettings {
       popupText: json['popupText'] as String? ?? '',
       popupButtonText: json['popupButtonText'] as String? ?? '',
       popupButtonLink: json['popupButtonLink'] as String? ?? '',
+      supportWhatsapp: json['supportWhatsapp'] as String? ?? '',
+      supportCallNumber: json['supportCallNumber'] as String? ?? '',
+      supportFacebookUrl: json['supportFacebookUrl'] as String? ?? '',
     );
   }
 }

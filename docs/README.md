@@ -20,8 +20,9 @@ project (`wacher`). Four tabs:
   [Push notifications](#push-notifications-firebase-cloud-messaging) below;
   until then this tab shows a link to send manually via Firebase Console
   instead.
-- **Settings** — the delivery fee, pickup time slots, and the app popup
-  (see below). Like the catalog, there's no built-in default: until you
+- **Settings** — the delivery fee, pickup time slots, the app popup, and
+  support contact info (WhatsApp, call number, Facebook page — see below).
+  Like the catalog, there's no built-in default: until you
   save something here, the app has no delivery fee set (defaults to 0)
   and no pickup times to offer (checkout is blocked with a "no pickup
   time slots available" message until you add at least one).
@@ -215,6 +216,9 @@ settings/app
   popupText: string          (message shown under the logo)
   popupButtonText: string    (optional button label)
   popupButtonLink: string    (optional URL the button opens, must be http(s))
+  supportWhatsapp: string      (phone number, e.g. "+201234567890"; opens wa.me)
+  supportCallNumber: string    (phone number; opens the dialer)
+  supportFacebookUrl: string   (page URL, must be http(s))
 ```
 
 The app popup takes effect live (via the same Firestore listener that
@@ -222,6 +226,13 @@ powers the delivery fee/time slots) — no app restart or new build needed.
 Turning `popupEnabled` on immediately blocks every open instance of the
 app behind the notice, regardless of what screen the customer is on;
 turning it off immediately restores normal use.
+
+The three `support*` fields back a **Contact & Support** section on the
+app's Settings screen — each one only appears if you've set it; leaving a
+field blank in the dashboard hides that option in the app instead of
+showing a dead link. Tapping WhatsApp opens `wa.me` with that number
+pre-filled, tapping Call opens the phone dialer, and tapping Facebook
+opens the page URL in a browser/the Facebook app.
 
 Customer profiles live in `users/{uid}`:
 `{ uid, email, fullName, phone, address, city, photoUrl, updatedAt, fcmToken }`.

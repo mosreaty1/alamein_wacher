@@ -563,7 +563,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutDesc.
   ///
   /// In en, this message translates to:
-  /// **'Alamein Laundry is a demo laundry pickup, wash, iron & delivery ordering app.'**
+  /// **'Alamein Laundry connects you with a professional pickup, wash, iron, and delivery service — right from your phone. Schedule a pickup in a few taps, track every order in real time from pickup to delivery, and get your clothes back fresh, clean, and neatly folded.'**
   String get settingsAboutDesc;
 
   /// No description provided for @settingsVersion.
@@ -577,6 +577,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Contact & Support'**
   String get settingsContact;
+
+  /// No description provided for @settingsContactWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get settingsContactWhatsapp;
+
+  /// No description provided for @settingsContactCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call us'**
+  String get settingsContactCall;
+
+  /// No description provided for @settingsContactFacebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook'**
+  String get settingsContactFacebook;
+
+  /// No description provided for @settingsContactUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No support contact info has been set up yet.'**
+  String get settingsContactUnavailable;
+
+  /// No description provided for @settingsContactLaunchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open that. Please try again.'**
+  String get settingsContactLaunchError;
 
   /// No description provided for @commonCancel.
   ///

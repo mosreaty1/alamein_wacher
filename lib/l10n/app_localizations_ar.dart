@@ -269,13 +269,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsAboutDesc =>
-      'مغسلة العلمين تطبيق تجريبي لطلب خدمات استلام وغسيل وكي وتوصيل الملابس.';
+      'تقدّم لكم الغسالة خدمة احترافية لاستلام الملابس وغسلها وكيّها وتوصيلها حتى باب المنزل. احجزوا موعد الاستلام خلال ثوانٍ، وتابعوا حالة طلبكم لحظة بلحظة من الاستلام وحتى التوصيل، واستلموا ملابسكم نظيفة ومطوية بعناية.';
 
   @override
   String get settingsVersion => 'الإصدار';
 
   @override
   String get settingsContact => 'التواصل والدعم';
+
+  @override
+  String get settingsContactWhatsapp => 'واتساب';
+
+  @override
+  String get settingsContactCall => 'اتصل بنا';
+
+  @override
+  String get settingsContactFacebook => 'فيسبوك';
+
+  @override
+  String get settingsContactUnavailable => 'لم يتم إضافة بيانات تواصل بعد.';
+
+  @override
+  String get settingsContactLaunchError =>
+      'تعذّر فتح هذا الرابط. حاول مرة أخرى.';
 
   @override
   String get commonCancel => 'إلغاء';

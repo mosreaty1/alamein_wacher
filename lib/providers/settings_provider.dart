@@ -27,6 +27,9 @@ class SettingsProvider extends ChangeNotifier {
   String get popupText => _settings?.popupText ?? '';
   String get popupButtonText => _settings?.popupButtonText ?? '';
   String get popupButtonLink => _settings?.popupButtonLink ?? '';
+  String get supportWhatsapp => _settings?.supportWhatsapp ?? '';
+  String get supportCallNumber => _settings?.supportCallNumber ?? '';
+  String get supportFacebookUrl => _settings?.supportFacebookUrl ?? '';
 
   Future<void> initialize() async {
     await _loadCache();

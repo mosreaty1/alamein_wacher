@@ -1,13 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../providers/locale_provider.dart';
+import '../providers/settings_provider.dart';
 import '../theme/app_theme.dart';
+
+String _sanitizePhone(String value) => value.replaceAll(RegExp(r'[^0-9]'), '');
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
+
+  Future<void> _openLink(BuildContext context, Uri uri) async {
+    try {
+      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched && context.mounted) {
+        _showLaunchError(context);
+      }
+    } catch (_) {
+      if (context.mounted) _showLaunchError(context);
+    }
+  }
+
+  void _showLaunchError(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.settingsContactLaunchError)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,6 +38,12 @@ class SettingsScreen extends StatelessWidget {
     final isArabic = localeProvider.locale.languageCode == 'ar';
     final authProvider = context.watch<AuthProvider>();
     final profile = authProvider.profile;
+    final settings = context.watch<SettingsProvider>();
+    final whatsapp = settings.supportWhatsapp.trim();
+    final callNumber = settings.supportCallNumber.trim();
+    final facebookUrl = settings.supportFacebookUrl.trim();
+    final hasAnyContact =
+        whatsapp.isNotEmpty || callNumber.isNotEmpty || facebookUrl.isNotEmpty;
 
     return SafeArea(
       child: ListView(
@@ -90,6 +118,46 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           _SectionCard(
+            title: l10n.settingsContact,
+            child: hasAnyContact
+                ? Column(
+                    children: [
+                      if (whatsapp.isNotEmpty)
+                        _ContactRow(
+                          icon: Icons.chat_bubble_outline,
+                          label: l10n.settingsContactWhatsapp,
+                          onTap: () => _openLink(
+                            context,
+                            Uri.parse('https://wa.me/${_sanitizePhone(whatsapp)}'),
+                          ),
+                        ),
+                      if (callNumber.isNotEmpty)
+                        _ContactRow(
+                          icon: Icons.call_outlined,
+                          label: l10n.settingsContactCall,
+                          onTap: () => _openLink(
+                            context,
+                            Uri(scheme: 'tel', path: _sanitizePhone(callNumber)),
+                          ),
+                        ),
+                      if (facebookUrl.isNotEmpty)
+                        _ContactRow(
+                          icon: Icons.facebook_outlined,
+                          label: l10n.settingsContactFacebook,
+                          onTap: () {
+                            final uri = Uri.tryParse(facebookUrl);
+                            if (uri != null) _openLink(context, uri);
+                          },
+                        ),
+                    ],
+                  )
+                : Text(
+                    l10n.settingsContactUnavailable,
+                    style: TextStyle(color: Colors.grey.shade600, fontSize: 13.5),
+                  ),
+          ),
+          const SizedBox(height: 16),
+          _SectionCard(
             title: l10n.settingsAbout,
             child: Text(
               l10n.settingsAboutDesc,
@@ -130,6 +198,42 @@ class _SectionCard extends StatelessWidget {
           const SizedBox(height: 12),
           child,
         ],
+      ),
+    );
+  }
+}
+
+class _ContactRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _ContactRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: AppTheme.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
+              ),
+            ),
+            Icon(Icons.chevron_right, size: 18, color: Colors.grey.shade400),
+          ],
+        ),
       ),
     );
   }

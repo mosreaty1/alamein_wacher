@@ -128,6 +128,9 @@ const popupEnabledInput = document.getElementById("popup-enabled");
 const popupTextInput = document.getElementById("popup-text");
 const popupButtonTextInput = document.getElementById("popup-button-text");
 const popupButtonLinkInput = document.getElementById("popup-button-link");
+const settingsSupportWhatsappInput = document.getElementById("settings-support-whatsapp");
+const settingsSupportCallInput = document.getElementById("settings-support-call");
+const settingsSupportFacebookInput = document.getElementById("settings-support-facebook");
 const timeSlotsList = document.getElementById("time-slots-list");
 const addTimeSlotBtn = document.getElementById("add-time-slot-btn");
 const settingsSaveBtn = document.getElementById("settings-save-btn");
@@ -713,6 +716,9 @@ function subscribeSettings() {
       popupTextInput.value = data.popupText ?? "";
       popupButtonTextInput.value = data.popupButtonText ?? "";
       popupButtonLinkInput.value = data.popupButtonLink ?? "";
+      settingsSupportWhatsappInput.value = data.supportWhatsapp ?? "";
+      settingsSupportCallInput.value = data.supportCallNumber ?? "";
+      settingsSupportFacebookInput.value = data.supportFacebookUrl ?? "";
       renderTimeSlotRows(Array.isArray(data.timeSlots) ? data.timeSlots : []);
     },
     (error) => {
@@ -778,6 +784,13 @@ settingsForm.addEventListener("submit", async (e) => {
       throw new Error("Popup button link must start with http:// or https://");
     }
 
+    const supportWhatsapp = settingsSupportWhatsappInput.value.trim();
+    const supportCallNumber = settingsSupportCallInput.value.trim();
+    const supportFacebookUrl = settingsSupportFacebookInput.value.trim();
+    if (supportFacebookUrl && !/^https?:\/\//i.test(supportFacebookUrl)) {
+      throw new Error("Facebook page link must start with http:// or https://");
+    }
+
     await setDoc(doc(db, "settings", "app"), {
       deliveryFee,
       expressFee,
@@ -786,6 +799,9 @@ settingsForm.addEventListener("submit", async (e) => {
       popupText,
       popupButtonText,
       popupButtonLink,
+      supportWhatsapp,
+      supportCallNumber,
+      supportFacebookUrl,
     });
     settingsFormSuccess.classList.remove("hidden");
   } catch (error) {
