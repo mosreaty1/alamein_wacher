@@ -137,12 +137,24 @@ class AuthProvider extends ChangeNotifier {
   }
 
   /// Called after a successful order so the next order can be prefilled
-  /// automatically — best-effort, never blocks checkout.
-  Future<void> saveAddress({required String address, required String city}) async {
+  /// automatically — best-effort, never blocks checkout. Saves whatever the
+  /// customer actually typed on the pickup form, so an edited name/phone
+  /// carries forward too, not just the address/city.
+  Future<void> savePickupDetails({
+    required String fullName,
+    required String phone,
+    required String address,
+    required String city,
+  }) async {
     final user = _user;
     final existing = _profile;
     if (user == null || existing == null) return;
-    final updated = existing.copyWith(address: address.trim(), city: city.trim());
+    final updated = existing.copyWith(
+      fullName: fullName.trim(),
+      phone: phone.trim(),
+      address: address.trim(),
+      city: city.trim(),
+    );
     try {
       await FirebaseFirestore.instance
           .collection(_usersCollection)
@@ -151,7 +163,7 @@ class AuthProvider extends ChangeNotifier {
       _profile = updated;
       notifyListeners();
     } catch (error) {
-      debugPrint('Failed to save address for next order: $error');
+      debugPrint('Failed to save pickup details for next order: $error');
     }
   }
 

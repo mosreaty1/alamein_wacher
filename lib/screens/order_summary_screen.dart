@@ -46,7 +46,9 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
       userEmail: user?.email ?? '',
     );
 
-    unawaited(authProvider.saveAddress(
+    unawaited(authProvider.savePickupDetails(
+      fullName: widget.pickupDetails.fullName,
+      phone: widget.pickupDetails.phone,
       address: widget.pickupDetails.address,
       city: widget.pickupDetails.city,
     ));
