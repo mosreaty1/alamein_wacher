@@ -26,7 +26,6 @@ import {
   getDownloadURL,
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-storage.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { notificationConfig } from "./notification-config.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -107,7 +106,10 @@ const notificationLinkInput = document.getElementById("notification-link");
 const notificationSendBtn = document.getElementById("notification-send-btn");
 const notificationFormError = document.getElementById("notification-form-error");
 const notificationFormSuccess = document.getElementById("notification-form-success");
-const notificationNotConfigured = document.getElementById("notification-not-configured");
+const notifSaJsonInput = document.getElementById("notif-sa-json");
+const notifSaSaveBtn = document.getElementById("notif-sa-save-btn");
+const notifSaClearBtn = document.getElementById("notif-sa-clear-btn");
+const notifSaStatus = document.getElementById("notif-sa-status");
 
 const settingsForm = document.getElementById("settings-form");
 const settingsLoading = document.getElementById("settings-loading");
@@ -764,15 +766,138 @@ settingsForm.addEventListener("submit", async (e) => {
 });
 
 // ---------- Notifications tab ----------
-const isSendConfigured =
-  notificationConfig.functionUrl &&
-  notificationConfig.sharedSecret &&
-  !notificationConfig.functionUrl.startsWith("REPLACE_WITH_") &&
-  !notificationConfig.sharedSecret.startsWith("REPLACE_WITH_");
+// The service account JSON lives only in this browser's localStorage —
+// never sent anywhere except directly to Google's own OAuth/FCM endpoints
+// from this page. See the warning in the Notifications tab: it's a
+// full-access admin credential, not a scoped push-only key.
+const NOTIF_SA_STORAGE_KEY = "wacher_admin_fcm_service_account";
 
-if (!isSendConfigured) {
-  notificationForm.classList.add("hidden");
-  notificationNotConfigured.classList.remove("hidden");
+function loadServiceAccount() {
+  const raw = localStorage.getItem(NOTIF_SA_STORAGE_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+function isValidServiceAccount(sa) {
+  return Boolean(sa && sa.private_key && sa.client_email && sa.project_id);
+}
+
+function refreshNotificationSendAvailability() {
+  const configured = isValidServiceAccount(loadServiceAccount());
+  notificationForm.classList.toggle("hidden", !configured);
+}
+
+const existingSa = localStorage.getItem(NOTIF_SA_STORAGE_KEY);
+if (existingSa) {
+  notifSaJsonInput.value = existingSa;
+  notifSaStatus.textContent = isValidServiceAccount(loadServiceAccount())
+    ? "Loaded from this browser."
+    : "Saved value isn't valid JSON — re-paste it.";
+  notifSaStatus.className = "success-text";
+}
+refreshNotificationSendAvailability();
+
+notifSaSaveBtn.addEventListener("click", () => {
+  const raw = notifSaJsonInput.value.trim();
+  try {
+    const parsed = JSON.parse(raw);
+    if (!isValidServiceAccount(parsed)) {
+      throw new Error("Missing private_key, client_email, or project_id.");
+    }
+    localStorage.setItem(NOTIF_SA_STORAGE_KEY, raw);
+    notifSaStatus.textContent = "Saved to this browser.";
+    notifSaStatus.className = "success-text";
+  } catch (error) {
+    notifSaStatus.textContent = `Invalid JSON: ${error.message}`;
+    notifSaStatus.className = "error-text";
+  }
+  refreshNotificationSendAvailability();
+});
+
+notifSaClearBtn.addEventListener("click", () => {
+  localStorage.removeItem(NOTIF_SA_STORAGE_KEY);
+  notifSaJsonInput.value = "";
+  notifSaStatus.textContent = "Removed from this browser.";
+  notifSaStatus.className = "";
+  refreshNotificationSendAvailability();
+});
+
+// ── JWT / OAuth2 helpers for FCM v1 (runs entirely in this browser) ──
+function pemToArrayBuffer(pem) {
+  const b64 = pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const binary = atob(b64);
+  const buf = new ArrayBuffer(binary.length);
+  const view = new Uint8Array(buf);
+  for (let i = 0; i < binary.length; i++) view[i] = binary.charCodeAt(i);
+  return buf;
+}
+
+function toB64url(input) {
+  let bstr = "";
+  if (input instanceof ArrayBuffer) {
+    const bytes = new Uint8Array(input);
+    for (let i = 0; i < bytes.length; i++) bstr += String.fromCharCode(bytes[i]);
+  } else {
+    bstr = input;
+  }
+  return btoa(bstr).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function getOAuthToken(sa) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = toB64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const payload = toB64url(
+    JSON.stringify({
+      iss: sa.client_email,
+      sub: sa.client_email,
+      aud: "https://oauth2.googleapis.com/token",
+      iat: now,
+      exp: now + 3600,
+      scope: "https://www.googleapis.com/auth/firebase.messaging",
+    })
+  );
+  const unsigned = `${header}.${payload}`;
+  const key = await crypto.subtle.importKey(
+    "pkcs8",
+    pemToArrayBuffer(sa.private_key),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
+  const jwt = `${unsigned}.${toB64url(sig)}`;
+
+  const resp = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${jwt}`,
+  });
+  if (!resp.ok) throw new Error(`OAuth token error: ${await resp.text()}`);
+  return (await resp.json()).access_token;
+}
+
+async function sendFCMv1ToTopic(sa, accessToken, { title, body, link }) {
+  const message = { topic: "all_users", notification: { title, body } };
+  if (link) message.data = { link };
+  const resp = await fetch(
+    `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ message }),
+    }
+  );
+  if (!resp.ok) {
+    throw new Error(`FCM send failed (${resp.status}): ${await resp.text()}`);
+  }
+  return resp.json();
 }
 
 notificationForm.addEventListener("submit", async (e) => {
@@ -784,6 +909,11 @@ notificationForm.addEventListener("submit", async (e) => {
   notificationSendBtn.textContent = "Sending…";
 
   try {
+    const sa = loadServiceAccount();
+    if (!isValidServiceAccount(sa)) {
+      throw new Error("Set up your service account above first.");
+    }
+
     const title = notificationTitleInput.value.trim();
     const body = notificationBodyInput.value.trim();
     const link = notificationLinkInput.value.trim();
@@ -794,18 +924,8 @@ notificationForm.addEventListener("submit", async (e) => {
       throw new Error("Link must start with http:// or https://");
     }
 
-    const response = await fetch(notificationConfig.functionUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Send-Secret": notificationConfig.sharedSecret,
-      },
-      body: JSON.stringify({ title, body, link }),
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      throw new Error(result.error || `Failed to send (${response.status}).`);
-    }
+    const accessToken = await getOAuthToken(sa);
+    await sendFCMv1ToTopic(sa, accessToken, { title, body, link });
 
     notificationForm.reset();
     notificationFormSuccess.classList.remove("hidden");

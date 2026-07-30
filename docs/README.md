@@ -11,7 +11,8 @@ project (`wacher`). Four tabs:
   or toggle one inactive without deleting it.
 - **Notifications** — send a real push notification (title, message,
   optional link) to every device with the app installed, directly from
-  this page. Needs a one-time Cloud Function deploy first — see
+  this page. Needs a Firebase service account pasted in once per browser
+  first — see
   [Push notifications](#push-notifications-firebase-cloud-messaging) below;
   until then this tab shows a link to send manually via Firebase Console
   instead.
@@ -94,56 +95,57 @@ is enforced by the security rules above, not by hiding this file).
 
 ## Push notifications (Firebase Cloud Messaging)
 
-Push is 100% Firebase — no third-party service. The Flutter app already
-receives it out of the box (subscribes every device to the FCM topic
-`all_users` on startup, via `firebase_messaging`). **Sending** from the
-Notifications tab needs one small piece of server-side code first — a
-Cloud Function that holds the credentials needed to call Firebase's
-messaging API, since those can't be safely embedded in a public static
-site. You deploy it once, entirely through a website (no CLI, no
-terminal).
+Push is 100% Firebase — no third-party service, no server, no deploy of
+any kind. The Flutter app already receives it out of the box (subscribes
+every device to the FCM topic `all_users` on startup, via
+`firebase_messaging`). **Sending** from the Notifications tab works
+entirely in your browser: it signs a JWT with your Firebase service
+account's private key (using the Web Crypto API), exchanges it for an
+OAuth token, and calls Firebase's messaging API directly — the same
+thing a server would normally do, just running client-side instead.
 
-**Until you deploy it**, the Notifications tab shows a link to send
-manually via Firebase Console instead — so notifications work from day
-one either way.
+### One-time setup (per browser, no deploy)
 
-### One-time setup (deploy via Google Cloud Console, no CLI)
+1. Firebase Console → **Project settings → Service accounts** →
+   **Generate new private key**. This downloads a JSON file.
+2. Open the file, copy its full contents.
+3. In the dashboard's **Notifications** tab, paste it into the
+   "Notification sender setup" box and click **Save to this browser**.
+4. The Send Notification form appears — write a title/message and send.
 
-1. Make sure this Firebase project is on the **Blaze** (pay-as-you-go)
-   plan — Firebase Console → bottom-left **Upgrade**. Cloud Functions
-   require it, but this function's usage will stay within the free
-   monthly quota unless you're sending a huge volume of notifications.
-2. Go to [Google Cloud Console → Cloud Functions](https://console.cloud.google.com/functions)
-   for this project (make sure the project selector at the top says
-   `wacher`) → **Create Function**.
-3. Environment: **2nd gen**. Trigger type: **HTTPS**. Authentication:
-   **Allow unauthenticated invocations** (the function checks its own
-   secret internally — see below — since the dashboard calls it directly
-   without a Google login). Region: pick one close to you. Click **Next**.
-4. Runtime: **Node.js 20** (or newer). Entry point: `sendNotification`.
-   Source: **Inline Editor**.
-5. Replace the editor's `index.js` with the contents of this repo's
-   [`functions/index.js`](../functions/index.js), and `package.json` with
-   [`functions/package.json`](../functions/package.json).
-6. Under **Runtime, build, connections and security settings** → Runtime
-   environment variables → add `SEND_SECRET` = a long random string you
-   make up (this is what stops randoms from calling your function — treat
-   it like a password).
-7. Click **Deploy**. Wait for the green checkmark (a minute or two).
-8. Copy the function's **URL** (shown at the top of its details page,
-   looks like `https://REGION-PROJECT.cloudfunctions.net/sendNotification`).
-9. Open `docs/notification-config.js` and paste in that URL
-   (`functionUrl`) and the same random string from step 6
-   (`sharedSecret`). Save, commit, push (or just edit it directly on
-   GitHub) — the Notifications tab picks it up on next page load, no
-   rebuild needed.
+That's it — no Cloud Console, no billing plan, nothing to deploy. But
+read the warning below before doing this.
 
-**⚠️ Security note:** `sharedSecret` is visible to anyone who views this
-page's source (same trade-off as any client-side value on a static
-site) — but it's scoped narrowly: it can only trigger a send to the
-`all_users` topic, nothing else (it can't read or change any app data,
-unlike a full Firebase admin credential). Rotate it any time by changing
-both this file and the function's `SEND_SECRET` environment variable.
+### ⚠️ Security warning — read before pasting a key here
+
+The file from step 1 is a **full admin credential** for this entire
+Firebase project: whoever holds it can read, write, or delete every
+order and every customer's data (name, phone, address — everything),
+and manage every user account. It is **not** scoped to "just send
+notifications."
+
+- It's saved to `localStorage` in whichever browser you paste it into —
+  plain text, not encrypted. Only do this on a computer/browser you
+  trust completely (not a shared or public machine).
+- It never gets sent to us or to any server of ours — the signing and
+  the API calls happen entirely in your browser, straight to Google's
+  own endpoints. But it also isn't protected the way a password manager
+  or server-side secret would be: any browser extension with broad
+  permissions, or malware on that machine, could read it.
+- It is **never** committed to this repo and never appears in any file
+  here — it only exists in your browser's local storage, on the device
+  where you pasted it.
+- If you ever suspect it's been exposed (shared computer, stolen laptop,
+  accidentally pasted somewhere public), revoke it immediately: Firebase
+  Console → Project settings → Service accounts → find the key by its ID
+  → delete it, then generate a fresh one.
+- Click **Clear** in the Notifications tab before handing off or
+  wiping that browser/computer.
+
+If this trade-off isn't one you want to make, use the **"Open Firebase
+Messaging →"** link in the same tab instead — sends the same way, zero
+setup, and Firebase's own admin credentials never leave Google's
+infrastructure.
 
 ## Data model
 

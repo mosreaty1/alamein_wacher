@@ -161,7 +161,32 @@
         </div>
       </div>
 
-      <form id="notification-form" class="settings-form">
+      <div class="settings-card">
+        <p class="modal-section-title">Notification sender setup</p>
+        <p class="section-subtitle" style="margin:-4px 0 10px">
+          Paste your Firebase service account JSON to enable sending from this page. Get it from
+          <strong>Firebase Console → Project settings → Service accounts → Generate new private key</strong>.
+          It's saved only in <strong>this browser's local storage</strong> — never sent to any
+          server of ours, and never leaves this device.
+        </p>
+        <p class="error-text" style="margin:0 0 10px">
+          ⚠️ This key grants full admin access to your entire Firebase project (all orders,
+          all customer data, user accounts — everything, not just notifications). Only paste it
+          into a browser/computer you trust, never share this file, and remove it here (Clear
+          button) if you ever stop using this device for admin work.
+        </p>
+        <div class="form-row">
+          <label for="notif-sa-json">Service account JSON</label>
+          <textarea id="notif-sa-json" rows="4" placeholder='{"type": "service_account", ...}'></textarea>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button type="button" id="notif-sa-save-btn" class="btn btn-secondary btn-sm">Save to this browser</button>
+          <button type="button" id="notif-sa-clear-btn" class="btn btn-secondary btn-sm">Clear</button>
+          <span id="notif-sa-status" style="font-size:12.5px;"></span>
+        </div>
+      </div>
+
+      <form id="notification-form" class="settings-form hidden" style="margin-top:16px;">
         <div class="settings-card">
           <div class="form-row">
             <label for="notification-title">Title</label>
@@ -182,18 +207,13 @@
         <button type="submit" id="notification-send-btn" class="btn btn-primary">Send Notification</button>
       </form>
 
-      <div id="notification-not-configured" class="settings-card hidden" style="margin-top:16px;">
-        <p class="modal-section-title">One-time setup needed</p>
+      <div id="notification-not-configured" class="settings-card" style="margin-top:16px;">
+        <p class="modal-section-title">Or send manually, no setup needed</p>
         <p class="section-subtitle" style="margin:-4px 0 10px">
-          Sending from this page needs a small Cloud Function deployed once (holds the
-          credentials that talk to Firebase — can't live in this public page). See
-          "Push notifications" in docs/README.md for the exact steps
-          (browser only, no CLI), then fill in <code>docs/notification-config.js</code>.
+          Paste your service account above to send from this page, or send right now via
+          Firebase's own composer instead:
         </p>
-        <p class="section-subtitle" style="margin:0">
-          Until then, you can still send manually:
-        </p>
-        <a class="btn btn-secondary btn-sm" style="margin-top:10px" href="https://console.firebase.google.com/project/wacher/messaging" target="_blank" rel="noopener">Open Firebase Messaging →</a>
+        <a class="btn btn-secondary btn-sm" href="https://console.firebase.google.com/project/wacher/messaging" target="_blank" rel="noopener">Open Firebase Messaging →</a>
       </div>
     </main>
 
