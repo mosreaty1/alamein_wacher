@@ -11,7 +11,7 @@ import 'providers/catalog_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/orders_provider.dart';
 import 'providers/settings_provider.dart';
-import 'screens/auth_gate.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -86,7 +86,7 @@ class AlameinLaundryApp extends StatelessWidget {
             locale: locale.locale,
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
-            home: const AuthGate(),
+            home: const SplashScreen(),
           );
         },
       ),
