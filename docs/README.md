@@ -9,11 +9,10 @@ project (`wacher`). Four tabs:
 - **Catalog** — full control of what customers see in the app: add/edit/
   delete clothing items, their wash/iron prices, and a photo for each,
   or toggle one inactive without deleting it.
-- **Notifications** — send a real push notification (title, message, and
-  an optional link) to every device with the app installed. Requires a
-  one-time OneSignal setup — see [Push notifications](#push-notifications-onesignal)
-  below; until configured, this tab shows a "not set up" message instead
-  of the form.
+- **Notifications** — a shortcut and instructions for sending a real push
+  notification (title, message, optional link) to every device with the
+  app installed, via Firebase's own Messaging composer — see
+  [Push notifications](#push-notifications-firebase-cloud-messaging) below.
 - **Settings** — the delivery fee, pickup time slots, and the app popup
   (see below). Like the catalog, there's no built-in default: until you
   save something here, the app has no delivery fee set (defaults to 0)
@@ -87,52 +86,35 @@ This folder is meant to be served as-is (`docs/` on the default branch):
 3. Branch: your default branch, folder **`/docs`**.
 4. Save. GitHub will publish at `https://<user>.github.io/<repo>/`.
 
-No build step — `firebase-config.js` already has the project's public web
-config (Firebase web API keys are not secret; access is enforced by the
-security rules above, not by hiding this file). `onesignal-config.js` is
-different — see the warning in the next section before filling it in.
+No build step, no secrets to inject — `firebase-config.js` already has the
+project's public web config (Firebase web API keys are not secret; access
+is enforced by the security rules above, not by hiding this file).
 
-## Push notifications (OneSignal)
+## Push notifications (Firebase Cloud Messaging)
 
-The Notifications tab sends real push notifications (they show up in the
-phone's notification tray even if the app isn't open) via
-[OneSignal](https://onesignal.com), a free third-party push service. This
-avoids needing a server: the dashboard calls OneSignal's API directly from
-the browser. That convenience has a real trade-off — read the warning
-below before setting this up.
+Push is 100% Firebase — no third-party service, no extra account, nothing
+to paste into any config file. The Flutter app already has Firebase fully
+set up (`firebase_options.dart`/`google-services.json`), so
+`firebase_messaging` works the moment it's added: on startup the app
+requests notification permission and subscribes every device to the
+Firebase Cloud Messaging topic `all_users`.
 
-**One-time setup:**
+**To send one:** open the Notifications tab and click through to
+Firebase's own **Messaging** composer (Firebase Console → Engage →
+Messaging → New campaign → Notifications), write a title/message, target
+**Topic** → `all_users`, and publish. It arrives on every device within
+seconds, in the system notification tray, even if the app is closed —
+built into the Firebase project you already have, nothing to install or
+deploy.
 
-1. Create a free account at [onesignal.com](https://onesignal.com) and
-   create a new app (any name, e.g. "Alamein Laundry").
-2. When asked for a platform, choose **Google Android (FCM)** and link it
-   to this project's Firebase Cloud Messaging credentials: in the
-   [Firebase Console](https://console.firebase.google.com) → Project
-   Settings → **Cloud Messaging** tab, copy the **Sender ID**, and (if
-   OneSignal asks for it) generate/copy a **Server key** from the same
-   page — paste both into OneSignal's setup wizard.
-3. In OneSignal → your app → **Settings → Keys & IDs**, copy the
-   **OneSignal App ID** and the **REST API Key**.
-4. Paste the App ID into `lib/onesignal_config.dart` (`oneSignalAppId`) —
-   this is what lets the Flutter app *receive* pushes.
-5. Paste both values into `docs/onesignal-config.js` (`appId` and
-   `restApiKey`) — this is what lets the dashboard *send* pushes.
-6. Rebuild and reinstall the app (a new push subscription needs the app
-   to actually run once with the App ID configured) — see the APK build
-   notes. The Notifications tab works as soon as you save step 5 and
-   reload the dashboard; no rebuild needed on the dashboard side.
-
-**⚠️ Security trade-off:** `docs/onesignal-config.js`'s `restApiKey` is a
-real secret, and this is a static site with no backend to hide it behind
-— anyone who views this file's source (which anyone can, it's public on
-GitHub Pages) can use it to send push notifications to every device with
-the app installed, same as you could from the dashboard. Signing in as
-admin only hides the *button* in the UI, not the *key* in the JS file. If
-that's ever exploited: rotate the REST API Key in OneSignal → Settings →
-Keys & IDs, and check OneSignal's delivery history for anything you
-didn't send. The only way to fully close this gap is to move sending
-behind a real server (e.g. a Cloud Function) instead of calling OneSignal
-directly from the browser.
+**Why there's no send-from-dashboard button:** doing that securely
+requires a server holding Firebase admin credentials (e.g. a Cloud
+Function) to call the Cloud Messaging API on the dashboard's behalf —
+those credentials grant broad control over the whole Firebase project and
+can't be safely embedded in a public static site like this one, unlike a
+scoped push-only key from a dedicated push service. Sending via the
+Firebase Console avoids that risk entirely while staying Firebase-only
+and requiring zero deploys.
 
 ## Data model
 

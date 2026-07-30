@@ -157,34 +157,27 @@
       <div class="toolbar">
         <div>
           <h2 class="section-title">Send Notification</h2>
-          <p class="section-subtitle">Sends a real push notification to every device that has the app installed and notifications enabled.</p>
+          <p class="section-subtitle">Push notifications are sent from the Firebase Console — Firebase-only, no third-party service, no code to run here.</p>
         </div>
       </div>
 
-      <form id="notification-form" class="settings-form">
-        <div class="settings-card">
-          <div class="form-row">
-            <label for="notification-title">Title</label>
-            <input type="text" id="notification-title" maxlength="80" required />
-          </div>
-          <div class="form-row">
-            <label for="notification-body">Message</label>
-            <textarea id="notification-body" rows="3" maxlength="200" required></textarea>
-          </div>
-          <div class="form-row">
-            <label for="notification-link">Link to open when tapped (optional)</label>
-            <input type="url" id="notification-link" placeholder="https://..." />
-          </div>
-        </div>
+      <div class="settings-card">
+        <p class="modal-section-title">How to send one</p>
+        <ol style="margin:0 0 14px; padding-inline-start:20px; font-size:13.5px; line-height:1.8; color:var(--text);">
+          <li>Open <strong>Firebase Console → Engage → Messaging</strong> for this project (button below).</li>
+          <li>Click <strong>New campaign → Notifications</strong>.</li>
+          <li>Write your title and message.</li>
+          <li>Under <strong>Target</strong>, choose <strong>Topic</strong> and enter <code>all_users</code> — every install of the app subscribes to this topic automatically.</li>
+          <li>Click <strong>Publish</strong>. It arrives on every device within seconds, even if the app is closed.</li>
+        </ol>
+        <a class="btn btn-primary" href="https://console.firebase.google.com/project/wacher/messaging" target="_blank" rel="noopener">Open Firebase Messaging →</a>
+      </div>
 
-        <p id="notification-form-error" class="error-text hidden"></p>
-        <p id="notification-form-success" class="success-text hidden">Notification sent.</p>
-        <button type="submit" id="notification-send-btn" class="btn btn-primary">Send Notification</button>
-      </form>
-
-      <p id="notification-not-configured" class="empty-state hidden">
-        Push notifications aren't set up yet — add your OneSignal App ID and REST API Key to
-        <code>docs/onesignal-config.js</code>. See the "Push notifications" section in docs/README.md.
+      <p class="empty-state" style="margin-top:16px;">
+        Sending isn't built into this page on purpose: doing that securely needs a server-side
+        component (e.g. a Cloud Function) to hold Firebase's admin credentials — those can't be
+        safely embedded in a public static site like this one. The Firebase Console composer
+        above is the Firebase-only way to send without deploying anything.
       </p>
     </main>
 

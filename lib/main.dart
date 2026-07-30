@@ -1,13 +1,12 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
-import 'onesignal_config.dart';
 import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/catalog_provider.dart';
@@ -32,15 +31,16 @@ Future<void> main() async {
     debugPrint('Firebase.initializeApp failed: $error\n$stackTrace');
   }
 
-  // Push notifications (sent from the admin dashboard). Mobile-only — the
-  // web build (used for local previews) doesn't need this, and a bad/unset
-  // App ID must never block the app from starting.
-  if (!kIsWeb && oneSignalAppId != 'REPLACE_WITH_YOUR_ONESIGNAL_APP_ID') {
+  // Push notifications (Firebase Cloud Messaging, sent from the Firebase
+  // Console targeting the "all_users" topic — see docs/README.md). Every
+  // device subscribes to that topic so the admin doesn't need to manage
+  // individual device tokens. Mobile-only, and must never block startup.
+  if (!kIsWeb) {
     try {
-      OneSignal.initialize(oneSignalAppId);
-      OneSignal.Notifications.requestPermission(true);
+      await FirebaseMessaging.instance.requestPermission();
+      await FirebaseMessaging.instance.subscribeToTopic('all_users');
     } catch (error, stackTrace) {
-      debugPrint('OneSignal.initialize failed: $error\n$stackTrace');
+      debugPrint('FirebaseMessaging setup failed: $error\n$stackTrace');
     }
   }
 

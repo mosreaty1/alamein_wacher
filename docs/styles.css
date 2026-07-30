@@ -89,6 +89,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 10px;
+  text-decoration: none;
   transition: transform 0.06s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 

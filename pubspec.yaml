@@ -25,8 +25,7 @@ dependencies:
   firebase_storage: ^12.3.4
   image_picker: ^1.1.2
   url_launcher: ^6.3.2
-  onesignal_flutter: ^5.6.6
-
+  firebase_messaging: ^15.2.10
 dev_dependencies:
   flutter_test:
     sdk: flutter
