@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' as fb;
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,6 +19,7 @@ class SettingsProvider extends ChangeNotifier {
   AppSettings? _settings;
   bool _loading = true;
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _sub;
+  StreamSubscription<fb.User?>? _authSub;
 
   AppSettings? get settings => _settings;
   bool get loading => _loading;
@@ -33,16 +36,27 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> initialize() async {
     await _loadCache();
-    try {
-      _sub = FirebaseFirestore.instance
-          .doc(_docPath)
-          .snapshots()
-          .listen(_onSnapshot, onError: (error) {
-        debugPrint('Settings listener error: $error');
-      });
-    } catch (error) {
-      debugPrint('Failed to subscribe to settings: $error');
-    }
+    if (Firebase.apps.isEmpty) return;
+    // Re-subscribes on every auth change rather than once at startup: on a
+    // fresh install the very first subscribe attempt can land before
+    // Firebase Auth finishes restoring/completing sign-in, and Firestore
+    // never auto-retries a listener that failed with permission-denied —
+    // it would otherwise stay empty until the app is fully restarted.
+    _authSub = fb.FirebaseAuth.instance.authStateChanges().listen((user) {
+      _sub?.cancel();
+      _sub = null;
+      if (user == null) return;
+      try {
+        _sub = FirebaseFirestore.instance
+            .doc(_docPath)
+            .snapshots()
+            .listen(_onSnapshot, onError: (error) {
+          debugPrint('Settings listener error: $error');
+        });
+      } catch (error) {
+        debugPrint('Failed to subscribe to settings: $error');
+      }
+    });
   }
 
   void _onSnapshot(DocumentSnapshot<Map<String, dynamic>> snapshot) {
@@ -87,6 +101,7 @@ class SettingsProvider extends ChangeNotifier {
   @override
   void dispose() {
     _sub?.cancel();
+    _authSub?.cancel();
     super.dispose();
   }
 }

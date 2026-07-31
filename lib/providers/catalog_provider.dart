@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' as fb;
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,6 +16,7 @@ class CatalogProvider extends ChangeNotifier {
   List<CatalogItem> _items = [];
   bool _loading = true;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _sub;
+  StreamSubscription<fb.User?>? _authSub;
 
   List<CatalogItem> get items => _items.where((i) => i.active).toList();
   bool get loading => _loading;
@@ -27,17 +30,28 @@ class CatalogProvider extends ChangeNotifier {
 
   Future<void> initialize() async {
     await _loadCache();
-    try {
-      _sub = FirebaseFirestore.instance
-          .collection(_collection)
-          .orderBy('sortOrder')
-          .snapshots()
-          .listen(_onSnapshot, onError: (error) {
-        debugPrint('Catalog listener error: $error');
-      });
-    } catch (error) {
-      debugPrint('Failed to subscribe to catalog: $error');
-    }
+    if (Firebase.apps.isEmpty) return;
+    // Re-subscribes on every auth change rather than once at startup: on a
+    // fresh install the very first subscribe attempt can land before
+    // Firebase Auth finishes restoring/completing sign-in, and Firestore
+    // never auto-retries a listener that failed with permission-denied —
+    // it would otherwise stay empty until the app is fully restarted.
+    _authSub = fb.FirebaseAuth.instance.authStateChanges().listen((user) {
+      _sub?.cancel();
+      _sub = null;
+      if (user == null) return;
+      try {
+        _sub = FirebaseFirestore.instance
+            .collection(_collection)
+            .orderBy('sortOrder')
+            .snapshots()
+            .listen(_onSnapshot, onError: (error) {
+          debugPrint('Catalog listener error: $error');
+        });
+      } catch (error) {
+        debugPrint('Failed to subscribe to catalog: $error');
+      }
+    });
   }
 
   void _onSnapshot(QuerySnapshot<Map<String, dynamic>> snapshot) {
@@ -81,6 +95,7 @@ class CatalogProvider extends ChangeNotifier {
   @override
   void dispose() {
     _sub?.cancel();
+    _authSub?.cancel();
     super.dispose();
   }
 }
