@@ -58,8 +58,10 @@ method — Google Sign-In — since that's a different audience; see step 1.)
    - let a signed-in customer **read** *their own* orders (so the app can
      reflect status changes live) and let admins read any order, but only
      admins can **update** (change status) or **delete** one,
-   - let any signed-in customer **read** the catalog (`catalog_items`)
-     and app settings (`settings/app`), but only admins can write either,
+   - let **anyone** (even signed out) **read** the catalog (`catalog_items`)
+     and app settings (`settings/app`) — not sensitive data, and the app
+     needs it before a customer has necessarily signed in yet — but only
+     admins can write either,
    - let a signed-in user read/write *their own* `users/{uid}` profile
      doc, and let admins read any of them,
    - let a signed-in user read *their own* `admins/{email}` doc (so the

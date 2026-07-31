@@ -38,20 +38,20 @@ service cloud.firestore {
     }
 
     // The clothing catalog (items, prices, photos) is managed entirely from
-    // the admin dashboard. Any signed-in customer can read it (needed to
-    // show items/prices in the app); only admins can add, edit, or remove
-    // items.
+    // the admin dashboard. Public read (no sign-in required) since it's not
+    // sensitive data and the app needs it before a customer has necessarily
+    // signed in yet; only admins can add, edit, or remove items.
     match /catalog_items/{itemId} {
-      allow read: if request.auth != null;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
-    // App-wide settings (delivery fee, pickup time slots), a single doc at
-    // settings/app, managed from the admin dashboard's Settings tab. Any
-    // signed-in customer can read it (needed to price orders and offer
-    // pickup slots in the app); only admins can change it.
+    // App-wide settings (delivery fee, pickup time slots, popup, support
+    // contacts), a single doc at settings/app, managed from the admin
+    // dashboard's Settings tab. Public read (no sign-in required) for the
+    // same reason as catalog_items above; only admins can change it.
     match /settings/{document} {
-      allow read: if request.auth != null;
+      allow read: if true;
       allow write: if isAdmin();
     }
   }
